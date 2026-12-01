@@ -1,0 +1,250 @@
+{
+  "id": "run-1077",
+  "pipeline": "golden-set",
+  "branch": "main",
+  "commit": "4be81f0",
+  "startedAt": "2026-11-28T09:00:00Z",
+  "environment": "staging",
+  "results": [
+    {
+      "id": "g-001",
+      "file": "tests/orders.spec.ts",
+      "name": "orders › marks the order paid after payment",
+      "status": "failed",
+      "durationMs": 4210,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(received).toBe(expected)\n\nExpected: \"PAID\"\nReceived: \"PENDING\"",
+        "stack": "at tests/orders.spec.ts:41:38"
+      },
+      "log": [
+        "POST /api/payments/card 200 {\"status\":\"succeeded\"}",
+        "GET /api/orders/9120 200 {\"status\":\"PENDING\"}",
+        "commit 4be81f0: refactor(orders): replace status enum with state machine"
+      ]
+    },
+    {
+      "id": "g-002",
+      "file": "tests/permissions.spec.ts",
+      "name": "permissions › viewer cannot delete a project",
+      "status": "failed",
+      "durationMs": 3120,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(locator).toBeHidden()\nlocator: getByRole('button', { name: 'Delete project' })\nReceived: visible",
+        "stack": "at tests/permissions.spec.ts:22:61"
+      },
+      "log": [
+        "signed in as viewer@example.test (role: viewer)",
+        "GET /api/projects/77/permissions 200 {\"canDelete\":true}",
+        "commit 4be81f0 also changed src/auth/roles.ts: canDelete = role !== 'guest'"
+      ]
+    },
+    {
+      "id": "g-003",
+      "file": "tests/invoice.spec.ts",
+      "name": "invoice › rounds the VAT once on the invoice total",
+      "status": "failed",
+      "durationMs": 2890,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(received).toBe(expected)\n\nExpected: \"€24.19\"\nReceived: \"€24.18\"",
+        "stack": "at tests/invoice.spec.ts:57:40"
+      },
+      "log": [
+        "GET /api/invoices/3310 200 {\"lines\":[{\"vatExact\":12.094,\"vat\":12.09},{\"vatExact\":12.094,\"vat\":12.09}],\"vatTotal\":24.18}",
+        "docs/pricing-rules.md: VAT is rounded once, on the invoice total (24.188 -> 24.19), never per line",
+        "commit 4be81f0 also changed src/pricing/vat.ts: round per invoice -> round per line"
+      ]
+    },
+    {
+      "id": "g-004",
+      "file": "tests/orders.spec.ts",
+      "name": "orders › labels today's orders",
+      "status": "failed",
+      "durationMs": 1980,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(locator).toHaveText(expected)\n\nExpected: \"Today\"\nReceived: \"Yesterday\"",
+        "stack": "at tests/orders.spec.ts:63:29"
+      },
+      "log": [
+        "test data: order.createdAt = '2026-11-29T10:00:00Z' (hard-coded in tests/orders.spec.ts:58)",
+        "run date: 2026-11-30"
+      ]
+    },
+    {
+      "id": "g-005",
+      "file": "tests/catalog.spec.ts",
+      "name": "catalog › lists all featured products",
+      "status": "failed",
+      "durationMs": 2210,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(locator).toHaveCount(expected)\n\nExpected: 3\nReceived: 4",
+        "stack": "at tests/catalog.spec.ts:15:44"
+      },
+      "log": [
+        "GET /api/products?featured=true 200 (4 items)",
+        "commit 77ac2d9: chore(test-data): add a fourth featured product to seed.json"
+      ]
+    },
+    {
+      "id": "g-006",
+      "file": "tests/login.spec.ts",
+      "name": "login › opens the sign-in form",
+      "status": "failed",
+      "durationMs": 1420,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "locator.click: Error: strict mode violation: getByText('Sign in') resolved to 2 elements:\n  1) <a href=\"/login\">Sign in</a> aka getByRole('link', { name: 'Sign in' }).first()\n  2) <button type=\"submit\">Sign in</button>",
+        "stack": "at tests/login.spec.ts:8:30"
+      },
+      "log": [
+        "commit 77ac2d9 also changed src/layout/Header.tsx: added 'Sign in' link"
+      ]
+    },
+    {
+      "id": "g-007",
+      "file": "tests/menu.spec.ts",
+      "name": "menu › opens the account menu",
+      "status": "failed",
+      "durationMs": 5230,
+      "retries": 2,
+      "history": ["passed", "failed", "passed", "passed", "failed", "passed", "passed", "passed", "failed", "passed"],
+      "error": {
+        "message": "locator.click: Element is not stable - waiting for element to stop animating",
+        "stack": "at tests/menu.spec.ts:12:27"
+      },
+      "log": [
+        "account menu uses a 250ms fade-in animation"
+      ]
+    },
+    {
+      "id": "g-008",
+      "file": "tests/cart.spec.ts",
+      "name": "cart › starts empty for a new session",
+      "status": "failed",
+      "durationMs": 1830,
+      "retries": 0,
+      "history": ["passed", "passed", "failed", "passed", "passed", "passed", "passed", "failed", "passed", "passed"],
+      "error": {
+        "message": "expect(locator).toHaveText(expected)\n\nExpected: \"Your cart is empty\"\nReceived: \"1 item\"",
+        "stack": "at tests/cart.spec.ts:9:31"
+      },
+      "log": [
+        "worker 3 ran tests/wishlist.spec.ts › moves an item to the cart just before this test",
+        "both tests use the shared account shopper@example.test"
+      ]
+    },
+    {
+      "id": "g-009",
+      "file": "tests/profile.spec.ts",
+      "name": "profile › confirms the saved changes",
+      "status": "failed",
+      "durationMs": 4410,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "failed", "passed", "passed", "passed", "failed", "passed", "passed"],
+      "error": {
+        "message": "expect(locator).toBeVisible()\nlocator: getByText('Changes saved')\nExpected: visible\nReceived: hidden",
+        "stack": "at tests/profile.spec.ts:44:41"
+      },
+      "log": [
+        "toast shown at 14:21:07.120, hidden at 14:21:09.120 (2s auto-dismiss)",
+        "assertion started at 14:21:09.340"
+      ]
+    },
+    {
+      "id": "g-010",
+      "file": "tests/login.spec.ts",
+      "name": "login › signs in with SSO",
+      "status": "failed",
+      "durationMs": 8120,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.goto: net::ERR_NAME_NOT_RESOLVED at https://auth.staging.internal/sso",
+        "stack": "at tests/login.spec.ts:31:16"
+      },
+      "log": [
+        "dig auth.staging.internal: SERVFAIL",
+        "3 other suites failed with ERR_NAME_NOT_RESOLVED in the same minute"
+      ]
+    },
+    {
+      "id": "g-011",
+      "file": "tests/checkout.spec.ts",
+      "name": "checkout › completes a guest checkout",
+      "status": "failed",
+      "durationMs": 15020,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: ENOSPC: no space left on device, write '/runner/_work/test-results/checkout-guest/trace.zip'",
+        "stack": "at TraceRecorder.flush (node_modules/playwright-core/lib/server/trace/recorder.js:211:9)"
+      },
+      "log": [
+        "runner disk usage: 100% (/dev/sda1 50G)"
+      ]
+    },
+    {
+      "id": "g-012",
+      "file": "tests/subscriptions.spec.ts",
+      "name": "subscriptions › starts a monthly plan",
+      "status": "failed",
+      "durationMs": 3310,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: Request failed with status 401: Invalid API Key provided: undefined",
+        "stack": "at StripeClient.createSubscription (src/billing/stripe.ts:52:13)"
+      },
+      "log": [
+        "warning: environment variable STRIPE_TEST_KEY is not set",
+        "pipeline config changed: secrets moved to environment 'staging-v2'"
+      ]
+    },
+    {
+      "id": "g-013",
+      "file": "tests/reports.spec.ts",
+      "name": "reports › builds the yearly overview",
+      "status": "failed",
+      "durationMs": 30001,
+      "retries": 0,
+      "history": [],
+      "error": {
+        "message": "Test timeout of 30000ms exceeded."
+      }
+    },
+    {
+      "id": "g-014",
+      "file": "tests/reports.spec.ts",
+      "name": "reports › exports the monthly CSV",
+      "status": "failed",
+      "durationMs": 12004,
+      "retries": 0,
+      "history": ["passed"],
+      "error": {
+        "message": "Error: expect(received).toBe(expected)\n\nExpected: 200\nReceived: 500"
+      }
+    },
+    {
+      "id": "g-015",
+      "file": "tests/help.spec.ts",
+      "name": "help › opens the FAQ",
+      "status": "failed",
+      "durationMs": 2240,
+      "retries": 0,
+      "history": [],
+      "error": {
+        "message": "page.goto: net::ERR_ABORTED at https://staging.shop.test/help/faq"
+      }
+    }
+  ]
+}

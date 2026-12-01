@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "triage": "tsx --env-file-if-exists=.env src/cli.ts",
+    "eval": "tsx --env-file-if-exists=.env scripts/eval.ts",
     "triage:tools": "tsx --env-file-if-exists=.env src/agent-cli.ts",
     "team": "tsx --env-file-if-exists=.env src/team-cli.ts",
     "mcp": "tsx mcp/server.ts",
