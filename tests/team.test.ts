@@ -4,7 +4,7 @@ import { failedTests, loadRun } from "../src/runs.js";
 import { PlanError, checkPlan, planAssignments, runTeam, type SpecialistRunner } from "../src/team/coordinator.js";
 import { groupFailures } from "../src/team/grouping.js";
 import { formatReport } from "../src/team/report.js";
-import { apiSpecialistRunner } from "../src/team/runners.js";
+import { apiSpecialistRunner, sdkOutputSchema } from "../src/team/runners.js";
 import { SPECIALISTS, bugBrief, investigationBrief, type SpecialistName } from "../src/team/specialists.js";
 import { FixtureStore } from "../src/tools/store.js";
 import { readTools } from "../src/tools/toolbox.js";
@@ -195,6 +195,14 @@ describe("lessons from the first real run", () => {
     expect(report.proposals).toHaveLength(1);
     expect(report.proposals[0]!.body).toContain("Also affects");
     expect(formatReport(report)).toContain("same root cause as proposal-");
+  });
+});
+
+describe("sdkOutputSchema", () => {
+  it("drops the $schema marker that Claude Code's validator rejects, and keeps the schema", () => {
+    const schema = sdkOutputSchema(SPECIALISTS["root-cause-investigator"].schema);
+    expect(schema).not.toHaveProperty("$schema");
+    expect(schema).toMatchObject({ type: "object", required: expect.arrayContaining(["testId", "verdict", "evidence"]) });
   });
 });
 

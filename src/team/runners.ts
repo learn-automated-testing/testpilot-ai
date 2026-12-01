@@ -24,6 +24,16 @@ export function apiSpecialistRunner(client: MessagesClient, tools: ToolRunner, o
 }
 
 /**
+ * The JSON schema for the Agent SDK's outputFormat. Zod marks its schemas as draft 2020-12 with a
+ * "$schema" key, and Claude Code's validator rejects that reference ("no schema with key or ref"):
+ * the first real --sdk run failed on it for every specialist. The schema itself is fine without the marker.
+ */
+export function sdkOutputSchema(schema: z.ZodType): Record<string, unknown> {
+  const { $schema: _marker, ...rest } = z.toJSONSchema(schema) as Record<string, unknown>;
+  return rest;
+}
+
+/**
  * Specialists on the Agent SDK (lesson 34): the SDK runs the loop, connects testpilot-mcp
  * and returns structured output. We still decide the tools, the brief and the output contract,
  * and the coordinator still validates the result.
@@ -43,7 +53,7 @@ export function sdkSpecialistRunner(options: { model?: string; maxTurns?: number
           permissionMode: "dontAsk", // anything not allowed is denied, never asked
           settingSources: [], // ignore local Claude Code settings and CLAUDE.md
           maxTurns: options.maxTurns ?? 8,
-          outputFormat: { type: "json_schema", schema: z.toJSONSchema(specialist.schema) as Record<string, unknown> },
+          outputFormat: { type: "json_schema", schema: sdkOutputSchema(specialist.schema) },
         },
       })) {
         if (message.type !== "result") continue;
