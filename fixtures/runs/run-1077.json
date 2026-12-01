@@ -45,17 +45,18 @@
     {
       "id": "g-003",
       "file": "tests/invoice.spec.ts",
-      "name": "invoice › rounds the VAT per line",
+      "name": "invoice › rounds the VAT once on the invoice total",
       "status": "failed",
       "durationMs": 2890,
       "retries": 0,
       "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
       "error": {
-        "message": "expect(received).toBe(expected)\n\nExpected: \"€24.19\"\nReceived: \"€24.20\"",
+        "message": "expect(received).toBe(expected)\n\nExpected: \"€24.19\"\nReceived: \"€24.18\"",
         "stack": "at tests/invoice.spec.ts:57:40"
       },
       "log": [
-        "GET /api/invoices/3310 200 {\"lines\":[{\"vat\":12.10},{\"vat\":12.10}],\"vatTotal\":24.20}",
+        "GET /api/invoices/3310 200 {\"lines\":[{\"vatExact\":12.094,\"vat\":12.09},{\"vatExact\":12.094,\"vat\":12.09}],\"vatTotal\":24.18}",
+        "docs/pricing-rules.md: VAT is rounded once, on the invoice total (24.188 -> 24.19), never per line",
         "commit 4be81f0 also changed src/pricing/vat.ts: round per invoice -> round per line"
       ]
     },

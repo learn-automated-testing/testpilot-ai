@@ -57,7 +57,7 @@
       "source": "run-1077/g-003",
       "expected": "product_bug",
       "acceptable": [],
-      "why": "Invoice total is off by one cent after a rounding change; the API returns the wrong value and the test was stable."
+      "why": "The pricing rules say VAT is rounded once on the total (24.19); the commit switched to rounding per line, so the API now returns 24.18. The test matches the documented rule."
     },
     {
       "id": "golden-009",
