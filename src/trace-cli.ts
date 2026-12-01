@@ -33,11 +33,11 @@ for (const group of wanted) {
     if (e.event === "handoff") console.log(`  → ${e.to} (attempt ${e.attempt}, brief ${e.briefVersion})`);
     else if (e.event === "tool_call") console.log(`      ${e.agent}: ${e.tool}${e.isError ? ` ✗ ${e.errorType ?? "error"}` : ""}  ${ms(e)}`);
     else if (e.event === "response" && e.stopReason) console.log(`      ${e.agent}: model ${e.stopReason}  ${ms(e)}`);
-    else if (e.event === "finding") console.log(`    ${e.agent} finding: ${e.valid ? "valid" : `rejected (${e.reason})`}${(e.unsupportedQuotes as string[] | undefined)?.length ? `, unsupported quotes: ${JSON.stringify(e.unsupportedQuotes)}` : ""}`);
+    else if (e.event === "finding") console.log(`    ${e.agent} finding: ${e.valid ? "valid" : `rejected (${e.reason})`}${(e.unsupportedQuotes as string[] | undefined)?.length ? `, unsupported quotes: ${(e.unsupportedQuotes as string[]).length}` : ""}`);
     else if (e.event === "gate") console.log(`    gate ${e.gate}: ${e.allowed ? "allowed" : `blocked (${(e.missing as string[]).join("; ")})`}`);
     else if (e.event === "verdict") {
       console.log(`    verdict: ${e.category ?? e.status}${e.confidence !== undefined ? ` (${e.confidence})` : ""}`);
-      for (const ev of (e.evidence as string[]) ?? []) console.log(`      relied on ${ev}`);
+      for (const ev of (e.evidence as string[]) ?? []) console.log(`      relied on ${ev.replace(/\n/g, " ⏎ ")}`);
     } else if (e.event === "escalation") console.log(`    escalated: ${e.reason} – ${e.decision}`);
   }
   console.log();

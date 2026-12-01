@@ -15,8 +15,8 @@ import type { MessagesClient } from "../src/triage.js";
 const run = await loadRun("fixtures/runs/run-1099.json");
 const testIdOf = (brief: string) => /test (t-\d+)/.exec(brief)![1]!;
 const PRICING = groupFailures(run).find((g) => g.failureIds.includes("t-031"))!.representative.id;
-// "Received" appears in every pricing brief, so it is a supported quote; the other one is invented.
-const real = [{ source: "error" as const, reference: "error", quote: "Received" }];
+// "Out of scope" appears in every brief, so it is a supported quote; the other one is invented.
+const real = [{ source: "error" as const, reference: "error", quote: "Out of scope" }];
 const invented = [{ source: "log" as const, reference: "log line 7", quote: "PricingService threw NullPointerException" }];
 
 function scripted(answer: (name: SpecialistName, id: string, attempt: number) => unknown, bugWriterSearches = true) {
@@ -34,7 +34,7 @@ function scripted(answer: (name: SpecialistName, id: string, attempt: number) =>
 }
 const rootCause = (testId: string, verdict = "environment", evidence: object[] = real) => ({ testId, verdict, confidence: 0.9, summary: `${verdict} for ${testId}`, evidence, openQuestions: [] });
 const flaky = (testId: string, verdict = "not_flaky") => ({ testId, verdict, confidence: 0.8, evidence: real, openQuestions: [] });
-const draft = (testId: string) => ({ testId, duplicateOf: null, title: "Discount not applied to the total", body: "Total unchanged after WELCOME10.", evidence: ["Received"], labels: [] });
+const draft = (testId: string) => ({ testId, duplicateOf: null, title: "Discount not applied to the total", body: "Total unchanged after WELCOME10.", evidence: ["Out of scope"], labels: [] });
 const happy = (name: SpecialistName, id: string) => (name === "root-cause-investigator" ? rootCause(id) : name === "flaky-analyst" ? flaky(id) : draft(id));
 
 describe("every claim has a source (lesson 58)", () => {
@@ -133,3 +133,42 @@ describe("a case file for long sessions (lesson 56)", () => {
     expect(sentCaseFile).toContain("get_test_history"); // in alreadyDone, although that exchange was trimmed
   });
 });
+
+describe("one root cause, one escalation (found by the first traced run)", () => {
+  it("joins a group whose bug points to an earlier proposal into that escalation", async () => {
+    const badge = groupFailures(run).find((g) => g.failureIds.includes("t-028"))!.representative.id;
+    const runner: SpecialistRunner = {
+      async run(specialist, brief) {
+        const id = testIdOf(brief);
+        const earlier = /- (proposal-t-\d+):/.exec(brief)?.[1] ?? null;
+        const output =
+          specialist.name === "root-cause-investigator" ? rootCause(id, id === PRICING || id === badge ? "product_bug" : "environment")
+          : specialist.name === "flaky-analyst" ? flaky(id)
+          : { ...draft(id), duplicateOf: earlier };
+        return { status: "done", output, toolCalls: specialist.name === "bug-writer" ? [`search_issues:${id}`] : [] };
+      },
+    };
+    const report = await runTeam(run, runner);
+    expect(report.proposals).toHaveLength(1);
+    expect(report.escalations).toHaveLength(1);
+    expect(report.escalations[0]!.testIds).toEqual(expect.arrayContaining(["t-029", "t-028"]));
+  });
+
+  it("blocks a bug proposal whose draft quotes text that is not in the finding", async () => {
+    const runner: SpecialistRunner = {
+      async run(specialist, brief) {
+        const id = testIdOf(brief);
+        const output =
+          specialist.name === "root-cause-investigator" ? rootCause(id, id === PRICING ? "product_bug" : "environment")
+          : specialist.name === "flaky-analyst" ? flaky(id)
+          : { ...draft(id), evidence: ["The checkout crashes for every customer"] };
+        return { status: "done", output, toolCalls: specialist.name === "bug-writer" ? [`search_issues:${id}`] : [] };
+      },
+    };
+    const report = await runTeam(run, runner, { releaseBranches: /^release\// });
+    const group = report.groups.find((g) => g.group.representative.id === PRICING)!;
+    expect(group.gateBlocked).toContain("not in the finding");
+    expect(report.proposals).toHaveLength(0);
+  });
+});
+

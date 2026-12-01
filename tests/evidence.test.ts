@@ -20,4 +20,14 @@ describe("unsupportedQuotes (lesson 58)", () => {
   it("finds the quotes in either shape of evidence", () => {
     expect(quotesIn({ evidence: [{ source: "log", reference: "x", quote: "a quote" }, "a plain quote"] })).toEqual(["a quote", "a plain quote"]);
   });
+
+  it("finds quotes inside a brief that embeds the finding as JSON (found by the first traced run)", () => {
+    const bugBrief = `Confirmed finding:\n${JSON.stringify({ evidence: [{ quote: 'GET /api/cart 200 {"subtotal":100.00,"discount":0}' }, { quote: 'Expected: "€90.00"\nReceived: "€100.00"' }] }, null, 2)}`;
+    expect(unsupportedQuotes(['GET /api/cart 200 {"subtotal":100.00,"discount":0}', 'Expected: "€90.00"\nReceived: "€100.00"'], [bugBrief])).toEqual([]);
+  });
+
+  it("accepts a quote written as 'reference: quote'", () => {
+    expect(unsupportedQuotes(["run-1099/t-029 log: [api] GET /api/cart 200"], [log])).toEqual([]);
+  });
 });
+

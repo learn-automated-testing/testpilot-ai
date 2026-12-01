@@ -254,6 +254,8 @@ export async function runTeam(run: TestRun, runner: SpecialistRunner, options: T
           const missing: string[] = [];
           if (!f.historyCalled && group.representative.history.length === 0) missing.push("no test history was available or checked");
           if (!draft.toolCalls.some((c) => c.startsWith("search_issues"))) missing.push("the bug writer did not search for an existing ticket");
+          // Every claim in a bug report must map to the finding's evidence (lesson 58).
+          if (draft.unsupported.length) missing.push(`the draft quotes text that is not in the finding: ${draft.unsupported.map((q) => JSON.stringify(q)).join("; ")}`);
           trace({ event: "gate", gate: "bug_proposal", allowed: missing.length === 0, missing });
           const sameRun = proposals.find((p) => p.key === draft.value.duplicateOf);
           if (missing.length) {
@@ -298,7 +300,12 @@ export async function runTeam(run: TestRun, runner: SpecialistRunner, options: T
       },
       { branch: run.branch, releaseBranches: options.releaseBranches },
     );
-    if (escalation) {
+    // One root cause, one escalation: a group whose bug points to an earlier proposal in this run joins that escalation.
+    const sharedWith = report.bugDraft?.duplicateOf ? reports.find((r) => r.escalation && `proposal-${r.group.representative.id}` === report.bugDraft!.duplicateOf) : undefined;
+    if (escalation && sharedWith?.escalation && escalation.reason === sharedWith.escalation.reason) {
+      sharedWith.escalation.testIds.push(...group.failureIds);
+      trace({ event: "escalation", joined: sharedWith.group.id, reason: escalation.reason });
+    } else if (escalation) {
       report.escalation = escalation;
       trace({ event: "escalation", ...escalation });
     }
