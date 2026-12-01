@@ -34,7 +34,7 @@ for (;;) {
   if (turn.stopReason === "max_tokens") {
     console.log("[cut off: the answer hit max_tokens; set TESTPILOT_MAX_TOKENS higher]");
   }
-  console.log(`[input tokens this turn: ${turn.inputTokens}]`);
+  console.log(`[stop_reason: ${turn.stopReason} · input tokens: ${turn.inputTokens} · output tokens: ${turn.outputTokens}]`);
   const question = (await rl.question("\nAsk a follow-up (empty line to stop): ")).trim();
   if (!question) break;
   console.log();
