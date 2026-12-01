@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# .claude/hooks/protect-golden.sh: PreToolUse hook for Edit, Write, MultiEdit and Bash (lesson 46).
+# .claude/hooks/protect-golden.sh: PreToolUse hook for Edit, Write and Bash (lesson 46).
 # The tool call arrives as JSON on stdin. Exit code 2 blocks the call and shows stderr to Claude.
 #
 # Golden labels may only change after a HUMAN has written the reason to .golden-change-reason.
-# Claude cannot write that file: this hook blocks it, and settings.json denies Edit/Write on it.
+# Claude cannot write that file: this hook blocks it, and an Edit(...) deny rule in settings.json
+# backs that up (Edit rules cover every file-writing tool; Write(path) rules match nothing).
 # The hook fails closed: if it cannot read the input, it blocks.
 
 block() { echo "$1" >&2; exit 2; }
