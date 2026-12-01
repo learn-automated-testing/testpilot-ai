@@ -69,3 +69,23 @@ npm run triage:tools -- --only t-004 --mcp    # the same loop, tools via testpil
 
 Try `t-004` with and without tools. The full log contains a line the captured lines did not: what does it change about the verdict?
 
+## Module 5 – A triage team
+
+Worked solution: `solution/lesson-40-triage-team`, covering lessons 34–40. It builds on `solution/lesson-31-mcp-server`.
+
+```bash
+git checkout solution/lesson-40-triage-team
+npm install
+npm run team                 # run-1099: 40 failures, specialists on the Messages API
+npm run team -- --sdk        # the same team, specialists on the Agent SDK with testpilot-mcp
+```
+
+- `src/team/grouping.ts`: 40 failures become a handful of groups, in code (lesson 36)
+- `src/team/specialists.ts`: the three specialists, their tools and their briefs (lessons 35 and 37)
+- `src/team/schemas.ts`: one result schema per specialist, with sourced evidence (lesson 38)
+- `src/team/coordinator.ts`: plan check, validation with one retry, conflicts, the bug-writer gate, not-triaged and the coverage check (lessons 36–40)
+- `src/team/runners.ts`: the same specialists on the Messages API or the Agent SDK (lesson 34)
+- `tests/team.test.ts`: every path with scripted specialists, no API key needed
+
+The coordinator here is code, not a model: every decision it makes can be checked in code, so it is. Lesson 35's exercise asks you to try a model as coordinator with the SDK's `agents` option; compare what you gain and what you can no longer test.
+
