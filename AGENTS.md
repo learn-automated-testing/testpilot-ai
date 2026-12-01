@@ -7,6 +7,7 @@ TestPilot AI is a QA assistant built on the Claude API. It reads failed test run
 - `npm run check` – typecheck and tests. Run it before you say a task is done.
 - `npm test` – Vitest only.
 - `npm run triage -- <run.json>` – real triage against the API (needs `ANTHROPIC_API_KEY` in `.env`; costs tokens, do not run it in a loop).
+- `npm run eval`, `npm run triage:tools`, `npm run team` – also call the API and cost tokens. Ask before running them.
 
 ## Structure
 
@@ -16,6 +17,9 @@ TestPilot AI is a QA assistant built on the Claude API. It reads failed test run
 - `src/prompt.ts` – system prompt and message builder. Evidence always goes inside XML tags.
 - `src/triage.ts` – the one function that calls Claude.
 - `src/cli.ts` – command-line entry point.
+- `src/tools/`, `src/agent.ts`, `mcp/server.ts` – the toolbox, the agent loop and the MCP server (module 4).
+- `src/team/` – the triage team: grouping, specialists, coordinator (module 5).
+- `src/eval.ts`, `scripts/eval.ts`, `fixtures/golden/` – the golden set and `npm run eval` (module 3). Golden labels are protected: see `.claude/rules/golden.md`.
 - `fixtures/runs/` – example test runs. One failure per category; keep it that way when you add cases.
 - `tests/` – Vitest tests. They use a fake client and never call the real API.
 

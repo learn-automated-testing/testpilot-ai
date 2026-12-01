@@ -3,3 +3,8 @@ node_modules/
 coverage/
 *.log
 eval-results/
+
+# Claude Code: personal files and the golden-set reason
+.claude/settings.local.json
+CLAUDE.local.md
+.golden-change-reason

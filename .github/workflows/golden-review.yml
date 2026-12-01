@@ -1,0 +1,24 @@
+# Lesson 51: a headless Claude Code review of golden-set changes.
+# Needs the repository secret ANTHROPIC_API_KEY. Pull requests from forks do not get it.
+name: golden-review
+
+on:
+  pull_request:
+    paths: ["fixtures/golden/**"]
+
+jobs:
+  golden-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc }
+      - run: npm install -g @anthropic-ai/claude-code
+      - run: git diff origin/${{ github.base_ref }} -- fixtures/golden > golden.diff
+      - run: |
+          claude -p "Read golden.diff. For every changed label, check that a reason is given. Answer with JSON only: {\"ok\": boolean, \"missing\": [case ids]}" \
+            --output-format json --allowedTools "Read" > review.json
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - run: jq -e '.result | fromjson | .ok' review.json

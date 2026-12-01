@@ -1,0 +1,7 @@
+{
+  "id": "golden-021",
+  "source": "run-XXXX/t-YYY",
+  "expected": "product_bug",
+  "acceptable": [],
+  "why": "One sentence a colleague can check: which evidence makes this the right category."
+}
