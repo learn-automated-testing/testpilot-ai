@@ -56,7 +56,15 @@ Set `TESTPILOT_MODEL` in `.env` to try another model.
 
 ## Exercises and solutions
 
-The `main` branch is the starting point. Exercises are in [docs/exercises.md](docs/exercises.md). Worked solutions will be published on branches named `solution/lesson-XX-<topic>`.
+The `main` branch is the starting point. Exercises are in [docs/exercises.md](docs/exercises.md). Worked solutions are on branches; compare one with `git diff main..<branch>`:
+
+| Branch | Lesson |
+|---|---|
+| `solution/lesson-09-structured-output` | 9: severity in the schema, test first |
+| `solution/lesson-10-flaky-guard` | 10: a rule enforced in code, with one retry |
+| `solution/lesson-11-ask` | 11: `npm run ask`, follow-up questions |
+
+More solution branches are added as the course grows.
 
 ## Requirements
 

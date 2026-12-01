@@ -1,6 +1,6 @@
 # Exercises
 
-The `main` branch is the starting point for every module. Worked solutions will appear on branches named `solution/lesson-XX-<topic>`; compare with `git diff main..<branch>`.
+The `main` branch is the starting point for every module. Worked solutions are on branches named `solution/lesson-XX-<topic>`; compare with `git diff main..<branch>`.
 
 Lesson numbers match the course on learnautomatedtesting.com. Module 1 (lessons 1–7) is orientation and setup; the exercises start in module 2.
 
