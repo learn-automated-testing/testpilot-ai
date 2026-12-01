@@ -1,0 +1,110 @@
+{
+  "id": "run-1042",
+  "pipeline": "checkout-e2e",
+  "branch": "main",
+  "commit": "8f3c2a1",
+  "startedAt": "2026-11-30T14:02:11Z",
+  "environment": "staging",
+  "results": [
+    {
+      "id": "t-001",
+      "file": "tests/cart.spec.ts",
+      "name": "cart › adds a product to the cart",
+      "status": "passed",
+      "durationMs": 2310,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed"]
+    },
+    {
+      "id": "t-002",
+      "file": "tests/checkout.spec.ts",
+      "name": "checkout › applies a 10% discount code",
+      "status": "failed",
+      "durationMs": 3120,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(received).toBe(expected)\n\nExpected: \"€90.00\"\nReceived: \"€100.00\"",
+        "stack": "at tests/checkout.spec.ts:48:41"
+      },
+      "log": [
+        "POST /api/cart/discount 200 {\"code\":\"WELCOME10\",\"applied\":true}",
+        "GET /api/cart 200 {\"subtotal\":100.00,\"discount\":0,\"total\":100.00}",
+        "commit 8f3c2a1: refactor(pricing): move discount calculation to PricingService"
+      ]
+    },
+    {
+      "id": "t-003",
+      "file": "tests/login.spec.ts",
+      "name": "login › shows the dashboard after sign-in",
+      "status": "failed",
+      "durationMs": 30044,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "locator.click: Timeout 30000ms exceeded.\nwaiting for getByRole('button', { name: 'Log in' })",
+        "stack": "at tests/login.spec.ts:12:52"
+      },
+      "log": [
+        "page snapshot: button \"Sign in\" [visible]",
+        "commit 8f3c2a1 also changed src/i18n/en.json: \"login.submit\": \"Log in\" -> \"Sign in\""
+      ]
+    },
+    {
+      "id": "t-004",
+      "file": "tests/search.spec.ts",
+      "name": "search › shows suggestions while typing",
+      "status": "failed",
+      "durationMs": 5402,
+      "retries": 2,
+      "history": ["passed", "failed", "passed", "passed", "failed", "passed", "failed", "passed"],
+      "error": {
+        "message": "expect(locator).toHaveCount(expected)\n\nExpected: 5\nReceived: 0",
+        "stack": "at tests/search.spec.ts:27:38"
+      },
+      "log": [
+        "typed 'shoe' at 14:05:02.110",
+        "assertion at 14:05:02.180",
+        "GET /api/suggest?q=shoe 200 in 640ms (response after assertion)"
+      ]
+    },
+    {
+      "id": "t-005",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › pays with a test card",
+      "status": "failed",
+      "durationMs": 61003,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-006",
+      "file": "tests/profile.spec.ts",
+      "name": "profile › uploads an avatar",
+      "status": "failed",
+      "durationMs": 4120,
+      "retries": 0,
+      "history": [],
+      "error": {
+        "message": "Error: expect(received).toBeTruthy()\n\nReceived: false"
+      }
+    },
+    {
+      "id": "t-007",
+      "file": "tests/orders.spec.ts",
+      "name": "orders › lists the last 10 orders",
+      "status": "skipped",
+      "durationMs": 0,
+      "retries": 0,
+      "history": ["skipped", "skipped"]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+# TestPilot AI
+
+Example project for the course **[TestPilot AI: Exam Prep for the Claude Certified Architect – Foundations](https://learnautomatedtesting.com/courses/claude-certified-architect-foundations/)** on learnautomatedtesting.com.
+
+TestPilot AI is a QA assistant built on the Claude API. It reads a failed test run, classifies every failure as a product bug, test bug, flaky test, environment problem or unknown, and returns a verdict with evidence that is validated against a schema before anything acts on it.
+
+The app is deliberately small. What matters is the architecture around it: during the course it grows from one API call into tools, an MCP server, subagents, gates and human review.
+
+> Independent training material. Not affiliated with or endorsed by Anthropic.
+
+## Quick start
+
+```bash
+git clone https://github.com/learn-automated-testing/testpilot-ai.git
+cd testpilot-ai
+npm install
+cp .env.example .env   # add your ANTHROPIC_API_KEY
+npm run check          # typecheck + tests, no API key needed
+npm run triage         # triage fixtures/runs/run-1042.json with Claude
+```
+
+Example output (your wording will differ):
+
+```text
+Run run-1042 on main: 5 failed of 7 tests
+
+checkout › applies a 10% discount code
+  product_bug (confidence 0.90)
+  The discount code is accepted but the total is not reduced.
+  next: File a bug against the pricing refactor in commit 8f3c2a1.
+```
+
+## What is where
+
+| File | What it does | Module |
+|---|---|---|
+| `src/types.ts` | The test run export format | 1 |
+| `src/runs.ts` | Load runs, select failures, failure rate | 1 |
+| `src/prompt.ts` | System prompt and XML-structured message | 1, 2 |
+| `src/schema.ts` | Triage output schema: output format and validator in one | 1, 6 |
+| `src/triage.ts` | The one call to Claude, with validation | 1 |
+| `fixtures/runs/` | Example runs, one failure per category | 1, 2 |
+| `tests/` | Vitest tests with a fake client (no API calls) | all |
+| `AGENTS.md`, `CLAUDE.md` | Context for coding agents | 5 |
+| `.github/workflows/checks.yml` | CI gate | 5 |
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run check` | Typecheck and tests; also runs in CI |
+| `npm test` | Tests only (Vitest) |
+| `npm run triage -- <run.json>` | Triage a run with Claude (default: `fixtures/runs/run-1042.json`) |
+
+Set `TESTPILOT_MODEL` in `.env` to try another model.
+
+## Exercises and solutions
+
+The `main` branch is the starting point. Exercises are in [docs/exercises.md](docs/exercises.md). Worked solutions will be published on branches named `solution/lesson-XX-<topic>`.
+
+## Requirements
+
+- Node.js 22.18 or newer (or 24.11 or newer)
+- An Anthropic API key from the Claude Console
+- Claude Code for modules 5 and 7

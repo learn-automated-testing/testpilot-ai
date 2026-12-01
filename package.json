@@ -1,0 +1,27 @@
+{
+  "name": "testpilot-ai",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Example project for the course TestPilot AI: Exam Prep for the Claude Certified Architect – Foundations (learnautomatedtesting.com)",
+  "type": "module",
+  "scripts": {
+    "triage": "tsx --env-file-if-exists=.env src/cli.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "^22.18.0 || >=24.11.0"
+  }
+}
