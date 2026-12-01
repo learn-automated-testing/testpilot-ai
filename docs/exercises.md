@@ -51,3 +51,21 @@ The golden set is `fixtures/golden/cases.json`: 20 cases, four per category, eac
 
 `fixtures/runs/run-1099.json` has 40 failures for the team and reliability lessons (36, 40, 56, 60): 12 payment-sandbox errors, 15 search timeouts, 10 pricing assertions after the PricingService refactor and 3 unrelated failures.
 
+## Module 4 – Tools and MCP
+
+Worked solution: `solution/lesson-31-mcp-server`, covering lessons 24–31.
+
+```bash
+git checkout solution/lesson-31-mcp-server
+npm run triage:tools -- --only t-004          # the agent loop, tools in-process
+npm run triage:tools -- --only t-004 --mcp    # the same loop, tools via testpilot-mcp
+```
+
+- `docs/toolbox.md`: the toolbox table from lesson 24
+- `src/tools/toolbox.ts`: the five tools, the four error kinds, `create_issue` as a proposal with an idempotency key
+- `src/agent.ts`: the loop with `submit_verdict`, step limit and `stop_reason` handling
+- `tests/agent.test.ts`: the happy path and the unhappy paths from lesson 29, with a scripted model
+- `mcp/server.ts` and `.mcp.json`: the read-only tools as an MCP server, for TestPilot and Claude Code
+
+Try `t-004` with and without tools. The full log contains a line the captured lines did not: what does it change about the verdict?
+

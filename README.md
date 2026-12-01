@@ -51,6 +51,8 @@ checkout › applies a 10% discount code
 | `npm run check` | Typecheck and tests; also runs in CI |
 | `npm test` | Tests only (Vitest) |
 | `npm run triage -- <run.json>` | Triage a run with Claude (default: `fixtures/runs/run-1042.json`) |
+| `npm run triage:tools -- [run.json] [--mcp] [--only t-004]` | Triage with tools, in-process or via the MCP server |
+| `npm run mcp` | Start `testpilot-mcp` on stdio (Claude Code starts it via `.mcp.json`) |
 
 Set `TESTPILOT_MODEL` in `.env` to try another model.
 
@@ -64,6 +66,7 @@ The `main` branch is the starting point. Exercises are in [docs/exercises.md](do
 | `solution/lesson-10-flaky-guard` | 10: a rule enforced in code, with one retry |
 | `solution/lesson-11-ask` | 11: `npm run ask`, follow-up questions |
 | `solution/lesson-18-eval` | 17–18: golden set and `npm run eval`; the base for lessons 19–22 |
+| `solution/lesson-31-mcp-server` | 24–31: toolbox, agent loop, scripted-model tests, `testpilot-mcp` and `.mcp.json` |
 
 More solution branches are added as the course grows.
 
