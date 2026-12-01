@@ -1,0 +1,21 @@
+14:02:44.001 [runner] worker 2 starting tests/checkout.spec.ts
+14:02:44.004 [runner] browser chromium 131 launched (headless)
+14:02:44.090 [page] GET https://staging.shop.test/ 200 in 212ms
+14:02:44.311 [page] GET /static/app.js 200 in 48ms
+14:02:44.318 [page] GET /static/app.css 200 in 21ms
+14:02:44.402 [page] console.info: feature flags loaded (12)
+14:02:44.455 [api] GET /api/session 200 in 31ms
+14:02:44.470 [page] cookie banner dismissed
+14:02:44.601 [test] add product SKU-1001 (€100.00) to cart
+14:02:44.702 [api] POST /api/cart/items 201 in 64ms
+14:02:44.790 [api] GET /api/cart 200 {"subtotal":100.00,"discount":0,"total":100.00}
+14:02:44.912 [test] apply discount code WELCOME10
+14:02:45.020 [api] POST /api/cart/discount 200 {"code":"WELCOME10","applied":true}
+14:02:45.031 [app] PricingService.recalculate(cart=7781) called
+14:02:45.033 [app] PricingService: 0 discount rules loaded for cart 7781
+14:02:45.090 [api] GET /api/cart 200 {"subtotal":100.00,"discount":0,"total":100.00}
+14:02:45.140 [test] expect total toBe "€90.00"
+14:02:45.141 [test] FAILED expect(received).toBe(expected) Expected: "€90.00" Received: "€100.00"
+14:02:45.150 [runner] screenshot saved test-results/checkout-discount/failure.png
+14:02:45.300 [runner] trace saved test-results/checkout-discount/trace.zip
+14:02:45.302 [runner] worker 2 finished tests/checkout.spec.ts (1 failed)

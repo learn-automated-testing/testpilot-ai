@@ -1,0 +1,20 @@
+14:05:01.001 [runner] worker 2 starting tests/search.spec.ts
+14:05:01.004 [runner] browser chromium 131 launched (headless)
+14:05:01.090 [page] GET https://staging.shop.test/ 200 in 212ms
+14:05:01.311 [page] GET /static/app.js 200 in 48ms
+14:05:01.318 [page] GET /static/app.css 200 in 21ms
+14:05:01.402 [page] console.info: feature flags loaded (12)
+14:05:01.455 [api] GET /api/session 200 in 31ms
+14:05:01.470 [page] cookie banner dismissed
+14:05:01.900 [test] open /search
+14:05:02.020 [page] GET /search 200 in 101ms
+14:05:02.110 [test] type 'shoe' into getByRole('searchbox')
+14:05:02.112 [page] debounce 50ms started for suggestions
+14:05:02.162 [api] GET /api/suggest?q=shoe started
+14:05:02.180 [test] expect(getByRole('option')).toHaveCount(5) timeout 0ms (test override)
+14:05:02.181 [test] FAILED expect(locator).toHaveCount(expected) Expected: 5 Received: 0
+14:05:02.802 [api] GET /api/suggest?q=shoe 200 in 640ms (5 items)
+14:05:02.830 [page] suggestions list rendered (5 items)
+14:05:02.900 [runner] retry 1: same failure (assertion at +70ms, response at +690ms)
+14:05:04.700 [runner] retry 2: same failure (assertion at +68ms, response at +702ms)
+14:05:07.511 [runner] worker 3 finished tests/search.spec.ts (1 failed, 2 retries)

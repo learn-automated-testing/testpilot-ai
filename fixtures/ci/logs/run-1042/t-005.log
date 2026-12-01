@@ -1,0 +1,20 @@
+14:03:50.001 [runner] worker 2 starting tests/payment.spec.ts
+14:03:50.004 [runner] browser chromium 131 launched (headless)
+14:03:50.090 [page] GET https://staging.shop.test/ 200 in 212ms
+14:03:50.311 [page] GET /static/app.js 200 in 48ms
+14:03:50.318 [page] GET /static/app.css 200 in 21ms
+14:03:50.402 [page] console.info: feature flags loaded (12)
+14:03:50.455 [api] GET /api/session 200 in 31ms
+14:03:50.470 [page] cookie banner dismissed
+14:03:50.600 [test] add product SKU-2002 to cart
+14:03:50.720 [api] POST /api/cart/items 201 in 70ms
+14:03:51.010 [test] go to checkout and pay with test card 4242
+14:03:51.200 [app] PaymentGatewayClient.charge -> https://10.0.4.17:8443/v1/charges
+14:03:51.230 [infra] payment-sandbox health check: 503 Service Unavailable
+14:03:55.004 [infra] k8s event: pod payment-sandbox-7d9f OOMKilled (limit 512Mi)
+14:03:55.010 [infra] k8s event: pod payment-sandbox-7d9f back-off restarting
+14:04:21.200 [app] Error: connect ECONNREFUSED 10.0.4.17:8443
+14:04:21.210 [runner] retry 1 started
+14:04:51.950 [app] Error: connect ECONNREFUSED 10.0.4.17:8443
+14:04:51.960 [test] FAILED Error: connect ECONNREFUSED 10.0.4.17:8443
+14:04:52.000 [runner] worker 1 finished tests/payment.spec.ts (1 failed, 1 retry)
