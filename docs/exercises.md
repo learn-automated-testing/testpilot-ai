@@ -34,3 +34,20 @@ Lesson numbers match the course on learnautomatedtesting.com. Module 1 (lessons 
 1. Add a command `npm run ask -- <run.json>` that triages a run and then lets you ask follow-up questions ("why not flaky?") in the same conversation.
 2. Keep the conversation history in an array of messages. What do you send on the fifth question, and why?
 3. Write a test with the fake client that proves the second request contains the first answer.
+
+## Module 3 – Prompts under pressure
+
+The golden set and `npm run eval` are on `solution/lesson-18-eval`. Build your own first (lessons 17 and 18), then compare. **For lessons 19–22, start from that branch:** every exercise there is measured with `npm run eval`.
+
+```bash
+git checkout solution/lesson-18-eval
+npm run eval                 # one run of all 20 golden cases
+npm run eval -- --repeat 3   # majority verdict, shows unstable cases
+```
+
+The golden set is `fixtures/golden/cases.json`: 20 cases, four per category, each pointing to a failure in `fixtures/runs/run-1042.json` or `run-1077.json` and carrying the reason for its label.
+
+## Modules 5 and 7 – A red pipeline
+
+`fixtures/runs/run-1099.json` has 40 failures for the team and reliability lessons (36, 40, 56, 60): 12 payment-sandbox errors, 15 search timeouts, 10 pricing assertions after the PricingService refactor and 3 unrelated failures.
+

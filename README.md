@@ -39,7 +39,7 @@ checkout › applies a 10% discount code
 | `src/prompt.ts` | System prompt and XML-structured message | 2, 3 |
 | `src/schema.ts` | Triage output schema: output format and validator in one | 2, 7 |
 | `src/triage.ts` | The one call to Claude, with validation | 2 |
-| `fixtures/runs/` | Example runs, one failure per category | 2, 3 |
+| `fixtures/runs/` | `run-1042`: one failure per category; `run-1099`: a red pipeline with 40 failures | 2, 3, 5, 7 |
 | `tests/` | Vitest tests with a fake client (no API calls) | all |
 | `AGENTS.md`, `CLAUDE.md` | Context for coding agents | 6 |
 | `.github/workflows/checks.yml` | CI gate | 6 |
@@ -63,6 +63,7 @@ The `main` branch is the starting point. Exercises are in [docs/exercises.md](do
 | `solution/lesson-09-structured-output` | 9: severity in the schema, test first |
 | `solution/lesson-10-flaky-guard` | 10: a rule enforced in code, with one retry |
 | `solution/lesson-11-ask` | 11: `npm run ask`, follow-up questions |
+| `solution/lesson-18-eval` | 17–18: golden set and `npm run eval`; the base for lessons 19–22 |
 
 More solution branches are added as the course grows.
 
