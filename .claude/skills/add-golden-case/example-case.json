@@ -1,7 +1,7 @@
 {
-  "id": "golden-021",
+  "id": "golden-0NN",
   "source": "run-XXXX/t-YYY",
-  "expected": "product_bug",
+  "expected": "<category from the human>",
   "acceptable": [],
-  "why": "One sentence a colleague can check: which evidence makes this the right category."
+  "why": "<one-line reason from the human: which evidence makes this the right category>"
 }

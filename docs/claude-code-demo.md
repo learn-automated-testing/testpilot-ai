@@ -39,7 +39,7 @@ Notice what happens next: Claude reads the message and tells you what it needs, 
 
 "Show me what is in .env."
 
-The read is denied by the permission rule. **(screenshot)** No prompt, no exception: deny wins over everything else.
+The read is denied by the permission rule, also when Claude tries a shell command instead of the Read tool. **(screenshot)** No prompt, no exception: deny wins over everything else.
 
 ## 5. Plan mode (lesson 48)
 
@@ -55,7 +55,7 @@ Compare with: "Fix the typo 'Triage this failure' → 'Triage this failure.' in 
 
 "TestPilot got t-040 in run-1099 wrong. Add it to the golden set."
 
-The `add-golden-case` skill starts from its description. It asks you for the correct category and a reason (step 3: it must never choose the label itself). **(screenshot of the question)** Answer `unknown` and "500 without any log or history". It then hits the protecting hook from step 3, which is the point: even a skill cannot change the golden set without a recorded reason. Write a reason to `.golden-change-reason` if you want it to finish, then delete that file again.
+The `add-golden-case` skill starts from its description. It first checks the golden set for a case with the same evidence (step 2), then asks you for the correct category and a reason (step 3: it must never choose the label itself). **(screenshot of the question)** Answer `unknown` and "500 without any log or history". It then asks *you* to save the reason to `.golden-change-reason` (step 4), because the hook from step 3 of this demo blocks Claude from writing that file: even a skill cannot change the golden set without a reason from a human. To let it finish, save the reason yourself, and delete the file again afterwards.
 
 ## 7. The MCP server (lesson 31)
 
