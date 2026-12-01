@@ -3,8 +3,8 @@ import { TriageConversation, askOnce } from "../src/conversation.js";
 import { failedTests, loadRun } from "../src/runs.js";
 import type { MessagesClient } from "../src/triage.js";
 
-function textReply(text: string, inputTokens = 100) {
-  return { content: [{ type: "text", text }], usage: { input_tokens: inputTokens } };
+function textReply(text: string, inputTokens = 100, stopReason = "end_turn") {
+  return { content: [{ type: "text", text }], usage: { input_tokens: inputTokens }, stop_reason: stopReason };
 }
 
 describe("follow-up questions", async () => {
@@ -46,5 +46,13 @@ describe("follow-up questions", async () => {
     const conversation = new TriageConversation(client, run, failedTests(run)[0]!);
     expect((await conversation.next()).inputTokens).toBe(900);
     expect((await conversation.ask("Why?")).inputTokens).toBe(1400);
+  });
+
+  it("reports when an answer was cut off by max_tokens", async () => {
+    const create = vi.fn().mockResolvedValueOnce(textReply("The test took 5402ms, but I can't", 571, "max_tokens"));
+    const client = { messages: { create } } as unknown as MessagesClient;
+
+    const turn = await new TriageConversation(client, run, search).next();
+    expect(turn.stopReason).toBe("max_tokens");
   });
 });

@@ -6,6 +6,8 @@ import type { TestResult, TestRun } from "./types.js";
 export interface Turn {
   text: string;
   inputTokens: number;
+  /** Why the model stopped. "max_tokens" means the answer was cut off. */
+  stopReason: string | null;
 }
 
 /**
@@ -39,7 +41,7 @@ export class TriageConversation {
       .filter((block) => block.type === "text")
       .map((block) => block.text)
       .join("");
-    return { text, inputTokens: reply.usage?.input_tokens ?? 0 };
+    return { text, inputTokens: reply.usage?.input_tokens ?? 0, stopReason: reply.stop_reason ?? null };
   }
 
   async ask(question: string): Promise<Turn> {

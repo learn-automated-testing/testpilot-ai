@@ -23,6 +23,7 @@ if (!failure) {
 
 const conversation = new TriageConversation(new Anthropic(), run, failure, {
   model: process.env.TESTPILOT_MODEL || undefined,
+  maxTokens: Number(process.env.TESTPILOT_MAX_TOKENS) || undefined,
 });
 const rl = createInterface({ input, output });
 
@@ -30,6 +31,9 @@ console.log(`${failure.name} (${failure.id})\n`);
 let turn = await conversation.next();
 for (;;) {
   console.log(`${turn.text}\n`);
+  if (turn.stopReason === "max_tokens") {
+    console.log("[cut off: the answer hit max_tokens; set TESTPILOT_MAX_TOKENS higher]");
+  }
   console.log(`[input tokens this turn: ${turn.inputTokens}]`);
   const question = (await rl.question("\nAsk a follow-up (empty line to stop): ")).trim();
   if (!question) break;
