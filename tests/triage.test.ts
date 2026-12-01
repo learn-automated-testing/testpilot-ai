@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { failedTests, loadRun } from "../src/runs.js";
-import { DEFAULT_MODEL, triageFailure, type MessagesClient } from "../src/triage.js";
+import { DEFAULT_MODEL, checkVerdict, triageFailure, type MessagesClient } from "../src/triage.js";
 
 /** A fake client: no API key or network needed, and we can inspect the request. */
 function fakeClient(parsedOutput: unknown) {
@@ -51,5 +51,43 @@ describe("triageFailure", async () => {
   it("rejects a confidence outside 0..1", async () => {
     const { client } = fakeClient({ ...validTriage, confidence: 1.4 });
     await expect(triageFailure(client, run, failure)).rejects.toThrow(/did not match the schema/);
+  });
+});
+
+describe("the flaky guard", async () => {
+  const run = await loadRun("fixtures/runs/run-1042.json");
+  // t-002 has a clean history: five passes, failure rate 0.
+  const failure = failedTests(run)[0]!;
+  const flaky = { ...validTriage, category: "flaky" as const };
+
+  it("accepts flaky when the history has failures", () => {
+    const search = run.results.find((r) => r.id === "t-004")!;
+    expect(checkVerdict(search, { ...flaky, testId: "t-004" })).toBeNull();
+  });
+
+  it("rejects flaky without failure history and retries once with feedback", async () => {
+    const parse = vi
+      .fn()
+      .mockResolvedValueOnce({ parsed_output: flaky })
+      .mockResolvedValueOnce({ parsed_output: validTriage });
+    const client = { messages: { parse } } as unknown as MessagesClient;
+
+    await expect(triageFailure(client, run, failure)).resolves.toEqual(validTriage);
+    expect(parse).toHaveBeenCalledTimes(2);
+
+    const retryMessages = parse.mock.calls[1]![0].messages;
+    expect(retryMessages).toHaveLength(3);
+    expect(retryMessages[1].role).toBe("assistant");
+    expect(retryMessages[2].content).toContain("no failures in its history");
+  });
+
+  it("falls back to unknown with zero confidence when the model says flaky twice", async () => {
+    const parse = vi.fn().mockResolvedValue({ parsed_output: flaky });
+    const client = { messages: { parse } } as unknown as MessagesClient;
+
+    const triage = await triageFailure(client, run, failure);
+    expect(triage.category).toBe("unknown");
+    expect(triage.confidence).toBe(0);
+    expect(parse).toHaveBeenCalledTimes(2);
   });
 });
