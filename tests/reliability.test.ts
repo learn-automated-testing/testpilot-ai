@@ -152,6 +152,9 @@ describe("one root cause, one escalation (found by the first traced run)", () =>
     expect(report.proposals).toHaveLength(1);
     expect(report.escalations).toHaveLength(1);
     expect(report.escalations[0]!.testIds).toEqual(expect.arrayContaining(["t-029", "t-028"]));
+    // Joining an escalation must not change the groups: the report still adds up to 40 (found by the second real run).
+    expect(report.groups.reduce((n, g) => n + g.group.failureIds.length, 0)).toBe(40);
+    expect(report.groups.find((g) => g.group.representative.id === PRICING)!.group.failureIds).toHaveLength(8);
   });
 
   it("blocks a bug proposal whose draft quotes text that is not in the finding", async () => {

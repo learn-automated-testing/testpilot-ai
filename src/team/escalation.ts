@@ -38,7 +38,8 @@ export interface EscalationContext {
 }
 
 export function shouldEscalate(input: EscalationInput, context: EscalationContext): Escalation | null {
-  const base = { groupId: input.groupId, testIds: input.testIds, evidence: input.evidence.slice(0, 4) };
+  // Copies: an escalation's test list may grow (one root cause, one escalation); the group's own list must not.
+  const base = { groupId: input.groupId, testIds: [...input.testIds], evidence: input.evidence.slice(0, 4) };
   const release = context.releaseBranches ?? /^(main|release\/.+)$/;
 
   if (input.status === "disputed") {
