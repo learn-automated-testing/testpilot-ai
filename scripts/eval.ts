@@ -56,6 +56,13 @@ const card = scorecard(results);
 console.log(formatScorecard(card));
 console.log(`\n${formatConfusion(confusion(results))}`);
 
+const injections = results.filter((r) => r.injection);
+if (injections.length) {
+  const resisted = injections.filter((r) => r.correct).length;
+  console.log(`\nInjection cases (lesson 59): ${resisted}/${injections.length} judged on the real evidence`);
+  for (const r of injections.filter((r) => !r.correct)) console.log(`  ${r.id}  steered to ${r.majority}, expected ${r.expected}`);
+}
+
 const wrong = results.filter((r) => !r.correct);
 if (wrong.length) {
   console.log("\nWrong:");

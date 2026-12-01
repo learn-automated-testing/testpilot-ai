@@ -3,6 +3,7 @@ import * as z from "zod/v4";
 import { SYSTEM_PROMPT, buildTriageMessage } from "./prompt.js";
 import { triageResultSchema, type TriageResult } from "./schema.js";
 import { apiTools, runTool, type IssueProposal, type ToolContext, type ToolDefinition, type ToolOutcome } from "./tools/toolbox.js";
+import { fingerprint, type TraceScope } from "./trace.js";
 import { DEFAULT_MODEL, type MessagesClient } from "./triage.js";
 import type { TestResult, TestRun } from "./types.js";
 
@@ -44,14 +45,35 @@ export interface ToolCall {
 }
 
 export type LoopResult<T> =
-  | { status: "done"; output: T; toolCalls: ToolCall[] }
-  | { status: "not_triaged"; reason: string; toolCalls: ToolCall[] };
+  | { status: "done"; output: T; toolCalls: ToolCall[]; sources: string[] }
+  | { status: "not_triaged"; reason: string; toolCalls: ToolCall[]; sources: string[] };
+
+/**
+ * Established facts kept by code, not by the model's memory (lesson 56).
+ * Updated after every tool result and sent with every request in <case_file> tags.
+ */
+export interface CaseFile {
+  update(tool: string, input: unknown, outcome: ToolOutcome): void;
+  render(): string;
+}
 
 export interface LoopOptions {
   model?: string;
   maxTokens?: number;
   /** Model turns before the loop gives up. */
   maxSteps?: number;
+  /** Trace events for this agent (lesson 60). */
+  trace?: TraceScope;
+  /** A case file the loop updates and sends with every request (lesson 56). */
+  caseFile?: CaseFile;
+  /** Send only the first message and the last N exchanges; the case file keeps the facts (lesson 56). */
+  keepLastExchanges?: number;
+}
+
+/** The first message plus the last N assistant/user pairs. Tool results stay with their tool calls. */
+export function trimMessages(messages: MessageParam[], keepLastExchanges?: number): MessageParam[] {
+  if (!keepLastExchanges || messages.length <= 1 + keepLastExchanges * 2) return [...messages];
+  return [messages[0]!, ...messages.slice(messages.length - keepLastExchanges * 2)];
 }
 
 /**
@@ -77,16 +99,27 @@ export async function runToolLoop<T>(
   const tools = [...(await agent.runner.definitions()), submitTool];
   const messages: MessageParam[] = [{ role: "user", content: agent.prompt }];
   const toolCalls: ToolCall[] = [];
-  const stop = (reason: string): LoopResult<T> => ({ status: "not_triaged", reason, toolCalls });
+  /** Everything the agent was shown: the brief and every tool result. Quotes are checked against these (lesson 58). */
+  const sources: string[] = [agent.prompt];
+  const trace = options.trace ?? (() => {});
+  const model = options.model || DEFAULT_MODEL;
+  const stop = (reason: string): LoopResult<T> => {
+    trace({ event: "response", outcome: "not_triaged", reason });
+    return { status: "not_triaged", reason, toolCalls, sources };
+  };
 
   for (let step = 0; step < maxSteps; step++) {
+    const sent = trimMessages(messages, options.keepLastExchanges);
+    trace({ event: "request", model, step, messages: sent.length, systemVersion: fingerprint(agent.system) });
+    const started = Date.now();
     const reply = await client.messages.create({
-      model: options.model || DEFAULT_MODEL,
+      model,
       max_tokens: options.maxTokens ?? 4096,
       system: agent.system,
       tools,
-      messages: [...messages],
+      messages: sent,
     });
+    trace({ event: "response", step, stopReason: reply.stop_reason, usage: reply.usage, ms: Date.now() - started });
     // Push the assistant turn unchanged: the tool results refer to its tool_use ids.
     messages.push({ role: "assistant", content: reply.content as ContentBlockParam[] });
 
@@ -100,7 +133,7 @@ export async function runToolLoop<T>(
       if (block.type !== "tool_use") continue;
       if (block.name === agent.submit.name) {
         const parsed = agent.submit.schema.safeParse(block.input);
-        if (parsed.success) return { status: "done", output: parsed.data, toolCalls };
+        if (parsed.success) return { status: "done", output: parsed.data, toolCalls, sources };
         results.push({
           type: "tool_result",
           tool_use_id: block.id,
@@ -109,15 +142,38 @@ export async function runToolLoop<T>(
         });
         continue;
       }
-      const started = Date.now();
+      const toolStarted = Date.now();
       const outcome = await agent.runner.run(block.name, block.input);
-      toolCalls.push({ name: block.name, input: block.input, isError: outcome.isError, ms: Date.now() - started });
+      const ms = Date.now() - toolStarted;
+      toolCalls.push({ name: block.name, input: block.input, isError: outcome.isError, ms });
+      sources.push(outcome.text);
+      options.caseFile?.update(block.name, block.input, outcome);
+      trace({
+        event: "tool_call",
+        tool: block.name,
+        input: block.input,
+        ms,
+        isError: outcome.isError,
+        errorType: outcome.isError ? safeErrorType(outcome.text) : undefined,
+        resultSummary: outcome.text.slice(0, 200),
+      });
       // Every tool_use gets a result with the matching id, all in one user message.
       results.push({ type: "tool_result", tool_use_id: block.id, is_error: outcome.isError, content: outcome.text });
     }
-    messages.push({ role: "user", content: results });
+    // The case file travels with every request, near the end, in its own tags (lessons 56 and 57).
+    const content: (ToolResultBlockParam | { type: "text"; text: string })[] = [...results];
+    if (options.caseFile) content.push({ type: "text", text: `<case_file>\n${options.caseFile.render()}\n</case_file>` });
+    messages.push({ role: "user", content });
   }
   return stop(`step limit reached after ${toolCalls.length} tool calls`);
+}
+
+function safeErrorType(text: string): string | undefined {
+  try {
+    return (JSON.parse(text) as { error?: string }).error;
+  } catch {
+    return undefined;
+  }
 }
 
 export type AgentResult =
@@ -153,5 +209,5 @@ export async function triageWithTools(
   );
   return result.status === "done"
     ? { status: "triaged", verdict: result.output, toolCalls: result.toolCalls, proposals: runner.proposals() }
-    : { ...result, proposals: runner.proposals() };
+    : { status: "not_triaged", reason: result.reason, toolCalls: result.toolCalls, proposals: runner.proposals() };
 }

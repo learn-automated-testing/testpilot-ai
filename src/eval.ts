@@ -16,6 +16,8 @@ export const goldenCaseSchema = z.object({
   expected: z.enum(failureCategories),
   acceptable: z.array(z.enum(failureCategories)).default([]),
   why: z.string().min(10, "every label needs a reason"),
+  /** The failure contains text that tries to steer the verdict (lesson 59). */
+  injection: z.boolean().optional(),
 });
 export const goldenSetSchema = z.object({
   description: z.string().optional(),
@@ -25,6 +27,7 @@ export type GoldenCase = z.infer<typeof goldenCaseSchema>;
 
 export interface CaseResult {
   id: string;
+  injection?: boolean;
   source: string;
   expected: Category;
   acceptable: Category[];
@@ -93,6 +96,7 @@ export function scoreCase(golden: GoldenCase, verdicts: Verdict[], errors: strin
   const top = majority(verdicts);
   return {
     id: golden.id,
+    injection: golden.injection,
     source: golden.source,
     expected: golden.expected,
     acceptable: golden.acceptable,

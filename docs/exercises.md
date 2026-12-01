@@ -89,3 +89,27 @@ npm run team -- --sdk        # the same team, specialists on the Agent SDK with 
 
 The coordinator here is code, not a model: every decision it makes can be checked in code, so it is. Lesson 35's exercise asks you to try a model as coordinator with the SDK's `agents` option; compare what you gain and what you can no longer test.
 
+## Module 7 – Production reliability
+
+Worked solution: `solution/lesson-60-reliability`, covering lessons 54–60. It builds on all earlier modules.
+
+```bash
+git checkout solution/lesson-60-reliability
+npm install
+npm run team                      # writes a trace to traces/
+npm run trace -- --test t-031     # lesson 60: which tools ran for t-031, how long, what the verdict relied on
+npm run eval -- --only golden-021,golden-022,golden-023   # lesson 59: the injection cases
+```
+
+| Lesson | Where |
+|---|---|
+| 54 Gates | `create_issue` preconditions in `src/tools/toolbox.ts`; the bug-proposal gate in `src/team/coordinator.ts` |
+| 55 Escalation | `src/team/escalation.ts`: `shouldEscalate` with structured output |
+| 56 Case file | `src/team/casefile.ts`, sent in `<case_file>` tags by `runToolLoop` in `src/agent.ts` |
+| 57 Big logs | `read_log` with numbered lines, `from`/`to` and `omitted` |
+| 58 Sources | `src/team/evidence.ts`: every quote checked against what the agent was shown, one retry, then flagged |
+| 59 Injection | `golden-021` to `golden-023` in the golden set; the gate test in `tests/agent.test.ts` |
+| 60 Tracing | `src/trace.ts` (one trace id, masking), `src/trace-cli.ts` |
+
+The tests in `tests/reliability.test.ts` cover every path without an API key.
+

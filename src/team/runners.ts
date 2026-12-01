@@ -1,13 +1,14 @@
 import { query } from "@anthropic-ai/claude-agent-sdk";
 import * as z from "zod/v4";
 import { runToolLoop, scopedRunner, type LoopOptions, type ToolRunner } from "../agent.js";
+import { InvestigationCaseFile } from "./casefile.js";
 import type { MessagesClient } from "../triage.js";
 import type { SpecialistRunner } from "./coordinator.js";
 
 /** Specialists on the Messages API, with our own loop from module 4 and only their own tools. */
 export function apiSpecialistRunner(client: MessagesClient, tools: ToolRunner, options: LoopOptions = {}): SpecialistRunner {
   return {
-    async run(specialist, brief) {
+    async run(specialist, brief, ctx = {}) {
       const result = await runToolLoop(
         client,
         {
@@ -16,9 +17,17 @@ export function apiSpecialistRunner(client: MessagesClient, tools: ToolRunner, o
           runner: scopedRunner(tools, specialist.tools),
           submit: { name: "submit_finding", description: "Submit your result. Call it exactly once.", schema: specialist.schema },
         },
-        options,
+        // Investigators keep a case file (lesson 56); the bug writer works from one finding and needs none.
+        {
+          ...options,
+          trace: ctx.trace,
+          caseFile: specialist.name === "bug-writer" ? undefined : new InvestigationCaseFile(ctx.runId ?? "", ctx.testId ?? ""),
+        },
       );
-      return result.status === "done" ? { status: "done", output: result.output } : { status: "failed", reason: result.reason };
+      const toolCalls = result.toolCalls.map((c) => `${c.name}:${(c.input as { testId?: string }).testId ?? ""}`);
+      return result.status === "done"
+        ? { status: "done", output: result.output, sources: result.sources, toolCalls }
+        : { status: "failed", reason: result.reason, sources: result.sources, toolCalls };
     },
   };
 }
@@ -40,7 +49,10 @@ export function sdkOutputSchema(schema: z.ZodType): Record<string, unknown> {
  */
 export function sdkSpecialistRunner(options: { model?: string; maxTurns?: number } = {}): SpecialistRunner {
   return {
-    async run(specialist, brief) {
+    async run(specialist, brief, ctx = {}) {
+      const trace = ctx.trace ?? (() => {});
+      const sources = [brief];
+      const toolCalls: string[] = [];
       let outcome: { status: "done"; output: unknown } | { status: "failed"; reason: string } = { status: "failed", reason: "no result" };
       for await (const message of query({
         prompt: brief.replace("call submit_finding with", "return"),
@@ -56,13 +68,31 @@ export function sdkSpecialistRunner(options: { model?: string; maxTurns?: number
           outputFormat: { type: "json_schema", schema: sdkOutputSchema(specialist.schema) },
         },
       })) {
-        if (message.type !== "result") continue;
-        outcome =
-          message.subtype === "success" && !message.is_error
-            ? { status: "done", output: message.structured_output }
-            : { status: "failed", reason: message.subtype === "success" ? "API error" : message.subtype };
+        // The SDK runs the loop; we still record what happened (lesson 60) and what the agent saw (lesson 58).
+        if (message.type === "assistant") {
+          for (const block of message.message.content) {
+            if (block.type === "tool_use") {
+              const name = block.name.replace(/^mcp__testpilot__/, "");
+              toolCalls.push(`${name}:${(block.input as { testId?: string }).testId ?? ""}`);
+              trace({ event: "tool_call", tool: name, input: block.input });
+            }
+          }
+        } else if (message.type === "user" && Array.isArray(message.message.content)) {
+          for (const block of message.message.content) {
+            if (block.type === "tool_result") {
+              const text = typeof block.content === "string" ? block.content : (block.content ?? []).map((c) => ("text" in c ? c.text : "")).join("\n");
+              sources.push(text);
+            }
+          }
+        } else if (message.type === "result") {
+          trace({ event: "response", subtype: message.subtype, ms: message.duration_ms, costUsd: message.total_cost_usd, usage: message.usage });
+          outcome =
+            message.subtype === "success" && !message.is_error
+              ? { status: "done", output: message.structured_output }
+              : { status: "failed", reason: message.subtype === "success" ? "API error" : message.subtype };
+        }
       }
-      return outcome;
+      return { ...outcome, sources, toolCalls };
     },
   };
 }

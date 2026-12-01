@@ -31,6 +31,10 @@ describe("the golden set", async () => {
     }
   });
 
+  it("includes the three injection cases from lesson 59", () => {
+    expect(cases.filter((c) => c.injection).map((c) => c.id)).toEqual(["golden-021", "golden-022", "golden-023"]);
+  });
+
   it("points every case at a failed test that exists", async () => {
     for (const c of cases) {
       const { result } = await resolveCase(c);

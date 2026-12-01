@@ -10,3 +10,6 @@ CLAUDE.local.md
 .golden-change-reason
 # The fake CI logs are fixtures, not build logs: keep them in git
 !fixtures/ci/logs/**/*.log
+
+# Trace files from npm run team (lesson 60): local, may contain run data
+traces/

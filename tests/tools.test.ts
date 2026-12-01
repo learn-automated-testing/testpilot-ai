@@ -39,7 +39,15 @@ describe("read_log", () => {
     const { data } = await call("read_log", { runId: "run-1042", testId: "t-004", around: 5 });
     expect(data.lines.some((l: string) => l.includes("FAILED"))).toBe(true);
     expect(data.lines).toHaveLength(11);
-    expect(data.omitted).toBeGreaterThan(0);
+    expect(data.omitted.before + data.omitted.after).toBeGreaterThan(0);
+    expect(data.lines[0]).toMatch(/^\d+: /); // numbered, so a claim can point at a line
+  });
+
+  it("reads another part of the log with from/to", async () => {
+    const { data } = await call("read_log", { runId: "run-1042", testId: "t-004", from: 1, to: 3 });
+    expect(data.lines).toHaveLength(3);
+    expect(data.lines[0]).toMatch(/^1: /);
+    expect(data.omitted).toEqual({ before: 0, after: 17 });
   });
 
   it("is not_found, and not retryable, when there is no log at all", async () => {
@@ -103,16 +111,28 @@ describe("create_issue", () => {
     body: "WELCOME10 is applied:true but the total stays €100.00.",
     evidence: ['"discount":0,"total":100.00'],
   };
+  /** A context where every precondition for t-002 is met (lesson 54). */
+  const ready = (testId = "t-002") =>
+    ({ ...ctx(), calls: new Set([`get_test_history:${testId}`, `search_issues:${testId}`]), findings: new Map([[testId, "product_bug"]]) }) as ToolContext;
+
+  it("says exactly which preconditions are missing", async () => {
+    const { isError, data } = await call("create_issue", issue, { ...ctx(), calls: new Set(), findings: new Map() });
+    expect(isError).toBe(true);
+    expect(data).toMatchObject({ error: "precondition_failed", retryable: true });
+    expect(data.message).toContain("check the test history first");
+    expect(data.message).toContain("search for an existing ticket first");
+    expect(data.message).toContain("a validated product_bug finding is required");
+  });
 
   it("only proposes, and proposes the same problem once", async () => {
-    const c = ctx();
+    const c = ready();
     expect((await call("create_issue", issue, c)).data.status).toBe("proposed");
     expect((await call("create_issue", issue, c)).data.status).toBe("already_proposed");
     expect(c.proposals).toHaveLength(1);
   });
 
   it("does not propose a problem that already has a ticket", async () => {
-    const { data } = await call("create_issue", { ...issue, testId: "t-004", errorSignature: "expect(locator).toHaveCount(expected)" });
+    const { data } = await call("create_issue", { ...issue, testId: "t-004", errorSignature: "expect(locator).toHaveCount(expected)" }, ready("t-004"));
     expect(data).toMatchObject({ status: "exists", issueId: "QA-118" });
   });
 });

@@ -54,6 +54,7 @@ checkout › applies a 10% discount code
 | `npm run triage:tools -- [run.json] [--mcp] [--only t-004]` | Triage with tools, in-process or via the MCP server |
 | `npm run mcp` | Start `testpilot-mcp` on stdio (Claude Code starts it via `.mcp.json`) |
 | `npm run team -- [run.json] [--sdk]` | The triage team on `run-1099` (default); `--sdk` runs the specialists on the Agent SDK |
+| `npm run trace -- [traces/<id>.jsonl] [--test t-031]` | What a team run did for one test: agents, tools, durations, gates, the evidence behind the verdict |
 
 Set `TESTPILOT_MODEL` in `.env` to try another model.
 
@@ -69,6 +70,8 @@ The `main` branch is the starting point. Exercises are in [docs/exercises.md](do
 | `solution/lesson-18-eval` | 17–18: golden set and `npm run eval`; the base for lessons 19–22 |
 | `solution/lesson-31-mcp-server` | 24–31: toolbox, agent loop, scripted-model tests, `testpilot-mcp` and `.mcp.json` |
 | `solution/lesson-40-triage-team` | 34–40: a triage team on `run-1099`: grouping, plan check, briefs, hand-off schemas, conflicts, the bug-writer gate, not-triaged; specialists via the Messages API or the Agent SDK |
+| `solution/lesson-52-claude-code` | 42–52: Claude Code setup: rules, a skill, permissions, hooks, a reviewer agent, a headless CI review; `docs/claude-code-demo.md` |
+| `solution/lesson-60-reliability` | 54–60: gates, escalation rules, a case file, evidence checks, injection cases and tracing (`npm run trace`) |
 
 More solution branches are added as the course grows.
 

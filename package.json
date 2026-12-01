@@ -9,6 +9,7 @@
     "eval": "tsx --env-file-if-exists=.env scripts/eval.ts",
     "triage:tools": "tsx --env-file-if-exists=.env src/agent-cli.ts",
     "team": "tsx --env-file-if-exists=.env src/team-cli.ts",
+    "trace": "tsx src/trace-cli.ts",
     "mcp": "tsx mcp/server.ts",
     "test": "vitest run",
     "test:watch": "vitest",

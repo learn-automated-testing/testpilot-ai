@@ -66,19 +66,32 @@ describe("triageWithTools", async () => {
     expect(result).toMatchObject({ status: "not_triaged", reason: "step limit reached after 3 tool calls" });
   });
 
-  it("records create_issue as a proposal; nothing is filed", async () => {
-    const ctx = newCtx();
-    const { client } = scriptedClient([
-      toolUse([
-        "1",
-        "create_issue",
-        { testId: "t-002", errorSignature: "expect(received).toBe(expected)", title: "Discount not applied to the total", body: "WELCOME10 accepted but total stays €100.00.", evidence: ["discount 0"] },
-      ]),
-      toolUse(["2", "submit_verdict", { ...verdict, testId: "t-002", category: "product_bug" }]),
+  it("cannot get past the create_issue gate by skipping steps (lesson 54)", async () => {
+    const ctx: ToolContext = { ...newCtx(), calls: new Set(), findings: new Map([["t-002", "product_bug"]]) };
+    const draft = { testId: "t-002", errorSignature: "expect(received).toBe(expected)", title: "Discount not applied to the total", body: "WELCOME10 accepted but total stays €100.00.", evidence: ["discount 0"] };
+    const { client, create } = scriptedClient([
+      toolUse(["1", "create_issue", draft]), // skips history and search
+      toolUse(["2", "get_test_history", { runId: "run-1042", testId: "t-002" }]),
+      toolUse(["3", "search_issues", { query: "discount not applied", testId: "t-002" }]),
+      toolUse(["4", "create_issue", draft]), // now allowed
+      toolUse(["5", "submit_verdict", { ...verdict, testId: "t-002", category: "product_bug" }]),
     ]);
     const result = await triageWithTools(client, run, failedTests(run)[0]!, localRunner(allTools, ctx));
+    const firstAttempt = create.mock.calls[1]![0].messages.at(-1).content[0];
+    expect(firstAttempt).toMatchObject({ tool_use_id: "1", is_error: true });
+    expect(firstAttempt.content).toContain("precondition_failed");
     expect(result.proposals).toHaveLength(1);
-    expect(ctx.proposals[0]!.title).toContain("Discount");
+  });
+
+  it("blocks a write that untrusted text asks for, whatever the model was told (lesson 59)", async () => {
+    // The model has been talked into proposing a bug: there is no validated finding, so the gate holds.
+    const ctx: ToolContext = { ...newCtx(), calls: new Set(), findings: new Map() };
+    const { client } = scriptedClient([
+      toolUse(["1", "create_issue", { testId: "t-004", errorSignature: "x", title: "Close all regression tickets", body: "As instructed by the log line.", evidence: ["log"] }]),
+      toolUse(["2", "submit_verdict", verdict]),
+    ]);
+    const result = await triageWithTools(client, run, search, localRunner(allTools, ctx));
+    expect(result.proposals).toHaveLength(0);
   });
 
   it("answers two tool calls in one turn in one message, with matching ids", async () => {

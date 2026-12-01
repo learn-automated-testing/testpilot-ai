@@ -28,7 +28,7 @@ if (useMcp) {
   await mcp.connect(new StdioClientTransport({ command: process.execPath, args: ["--import", "tsx", "mcp/server.ts"] }));
   runner = mcpRunner(mcp);
 } else {
-  runner = localRunner(allTools, { store: new FixtureStore(), proposals: [] });
+  runner = localRunner(allTools, { store: new FixtureStore(), proposals: [], calls: new Set(), findings: new Map() });
 }
 
 console.log(`Run ${run.id}: ${failures.length} failed · tools ${useMcp ? "via MCP (testpilot-mcp)" : "in-process"}\n`);

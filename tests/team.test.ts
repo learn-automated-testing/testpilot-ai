@@ -15,7 +15,7 @@ const testIdOf = (brief: string) => /test (t-\d+)/.exec(brief)![1]!;
 /** Only one failure per group is investigated: the group's representative. */
 const rep = (testId: string) => groupFailures(run).find((g) => g.failureIds.includes(testId))!.representative.id;
 const PRICING = rep("t-031");
-const ev = [{ source: "log" as const, reference: "log", quote: "line" }];
+const ev = [{ source: "log" as const, reference: "log", quote: "Out of scope" }];
 
 /** Scripted specialists: every path of the team, in milliseconds, without an API key (lesson 40). */
 function scripted(answer: (name: SpecialistName, testId: string, attempt: number) => unknown): SpecialistRunner & { calls: { name: string; brief: string }[] } {
@@ -27,13 +27,16 @@ function scripted(answer: (name: SpecialistName, testId: string, attempt: number
       const attempt = calls.filter((c) => c.name === specialist.name && testIdOf(c.brief) === id).length + 1;
       calls.push({ name: specialist.name, brief });
       const output = answer(specialist.name, id, attempt);
-      return output === "FAIL" ? { status: "failed", reason: "step limit reached after 8 tool calls" } : { status: "done", output };
+      // A well-behaved specialist: the bug writer searches for an existing ticket first (the gate checks it).
+      const toolCalls = specialist.name === "bug-writer" ? [`search_issues:${id}`] : [];
+      return output === "FAIL" ? { status: "failed", reason: "step limit reached after 8 tool calls" } : { status: "done", output, toolCalls };
     },
   };
 }
 const rootCause = (testId: string, verdict = "environment", confidence = 0.9) => ({ testId, verdict, confidence, summary: `${verdict} for ${testId}`, evidence: ev, openQuestions: [] });
 const flaky = (testId: string, verdict = "not_flaky") => ({ testId, verdict, confidence: 0.8, evidence: ev, openQuestions: [] });
-const draft = (testId: string, duplicateOf: string | null = null) => ({ testId, duplicateOf, title: "Discount not applied to the total", body: "WELCOME10 accepted, total unchanged.", evidence: ["discount 0"], labels: [] });
+// The draft quotes the finding it was given ("Out of scope"), so the quote check passes.
+const draft = (testId: string, duplicateOf: string | null = null) => ({ testId, duplicateOf, title: "Discount not applied to the total", body: "WELCOME10 accepted, total unchanged.", evidence: ["Out of scope"], labels: [] });
 const happy = (name: SpecialistName, id: string) => (name === "root-cause-investigator" ? rootCause(id) : name === "flaky-analyst" ? flaky(id) : draft(id));
 
 describe("grouping and the plan (lesson 36)", () => {
@@ -81,7 +84,7 @@ describe("runTeam (lessons 35-40)", () => {
   it("accounts for every failure exactly once", async () => {
     const report = await runTeam(run, scripted(happy));
     expect(report.accountedFor.size).toBe(40);
-    expect(formatReport(report)).toContain("40 triaged · 0 disputed (needs a human) · 0 not triaged");
+    expect(formatReport(report)).toContain("40 triaged · 0 disputed · 0 not triaged · 0 escalated to a human");
   });
 
   it("retries an invalid result once with the validation error as feedback", async () => {
@@ -184,7 +187,7 @@ describe("lessons from the first real run", () => {
       const result = await realRun(specialist, brief);
       const earlier = /- (proposal-t-\d+):/.exec(brief);
       if (specialist.name === "bug-writer" && earlier && result.status === "done") {
-        return { status: "done", output: { ...(result.output as object), duplicateOf: earlier[1] } };
+        return { ...result, output: { ...(result.output as object), duplicateOf: earlier[1] } };
       }
       return result;
     };

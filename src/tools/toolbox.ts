@@ -6,7 +6,7 @@ import { TransientError, type CiStore } from "./store.js";
  * The four kinds of tool error from lesson 28. Each one tells the model what to do next.
  * An empty result is not an error: it is returned as a normal result.
  */
-export type ToolErrorKind = "not_found" | "validation" | "permission" | "transient";
+export type ToolErrorKind = "not_found" | "validation" | "permission" | "transient" | "precondition_failed";
 
 export class ToolError extends Error {
   constructor(
@@ -18,7 +18,7 @@ export class ToolError extends Error {
   }
 
   get retryable(): boolean {
-    return this.kind === "transient" || this.kind === "validation";
+    return this.kind === "transient" || this.kind === "validation" || this.kind === "precondition_failed";
   }
 
   toJSON() {
@@ -39,6 +39,10 @@ export interface IssueProposal {
 export interface ToolContext {
   store: CiStore;
   proposals: IssueProposal[];
+  /** Calls made in this run, as "tool:testId". The gates read it (lesson 54). */
+  calls?: Set<string>;
+  /** Validated findings per test id, set by your code, never by the model. */
+  findings?: Map<string, string>;
   /** Retries for transient errors, in code, before the model ever sees them. */
   retries?: number;
   retryDelayMs?: number;
@@ -93,14 +97,17 @@ export const readLog = tool({
   name: "read_log",
   kind: "read",
   description:
-    "Returns the full CI log of one failed test, trimmed to the lines around the failure, plus how many lines were left out. " +
-    "Use it when the captured log lines in the failure are not enough to decide, for example to see timings, retries or infrastructure events.",
+    "Returns part of the full CI log of one failed test: by default the lines around the failure, plus how many lines were left out before and after. " +
+    "Use it when the captured log lines in the failure are not enough to decide, for example to see timings, retries or infrastructure events. " +
+    "Pass from/to (1-based line numbers) to read another part.",
   input: z.object({
     runId: z.string().describe("The run id, e.g. run-1042"),
     testId: z.string().describe("The test id, e.g. t-004"),
     around: z.number().int().min(5).max(200).optional().describe("Lines to return before and after the failure, default 40"),
+    from: z.number().int().min(1).optional().describe("First line to return (1-based); use with to"),
+    to: z.number().int().min(1).optional().describe("Last line to return (1-based)"),
   }),
-  handler: async ({ runId, testId, around }, ctx) => {
+  handler: async ({ runId, testId, around, from, to }, ctx) => {
     const result = await findResult(ctx, runId, testId);
     const full = await withRetries(ctx, () => ctx.store.getLog(runId, testId));
     if (!full) {
@@ -108,7 +115,7 @@ export const readLog = tool({
         return {
           testId,
           lines: result.log,
-          omitted: 0,
+          omitted: { before: 0, after: 0 },
           note: "No full log stored for this run; these are only the lines captured by the reporter.",
         };
       }
@@ -118,11 +125,27 @@ export const readLog = tool({
         "Do not retry. Continue with the error message and history, and say in the summary that no log was available.",
       );
     }
-    const at = Math.max(0, full.findIndex((line) => line.includes("FAILED")));
-    const span = around ?? 40;
-    const from = Math.max(0, at - span);
-    const to = Math.min(full.length, at + span + 1);
-    return { testId, lines: full.slice(from, to), omitted: full.length - (to - from) };
+    let start: number;
+    let end: number;
+    if (from !== undefined || to !== undefined) {
+      start = Math.max(0, (from ?? 1) - 1);
+      end = Math.min(full.length, to ?? start + 80);
+      if (start >= end) throw new ToolError("validation", `Empty range ${from}-${to}; the log has ${full.length} lines.`, "Pass from < to, within the log.");
+    } else {
+      const at = Math.max(0, full.findIndex((line) => line.includes("FAILED")));
+      const span = around ?? 40;
+      start = Math.max(0, at - span);
+      end = Math.min(full.length, at + span + 1);
+    }
+    // Number every line, so a claim can point at an exact line (lesson 58).
+    const lines = full.slice(start, end).map((line, k) => `${start + k + 1}: ${line}`);
+    const omitted = { before: start, after: full.length - end };
+    return {
+      testId,
+      lines,
+      omitted,
+      hint: omitted.before || omitted.after ? "Call read_log with from/to to see other parts." : undefined,
+    };
   },
 });
 
@@ -168,6 +191,7 @@ export const searchIssues = tool({
     "Use it before proposing a new issue, to find an existing ticket for the same problem.",
   input: z.object({
     query: z.string().min(2).describe("A few words, e.g. 'search suggestions flaky' or 'payment sandbox'"),
+    testId: z.string().optional().describe("The failure you are searching for, e.g. t-002. Required before proposing an issue for it."),
   }),
   handler: async ({ query }, ctx) => {
     const words = query.toLowerCase().split(/\W+/).filter((w) => w.length > 2);
@@ -202,6 +226,14 @@ export const createIssue = tool({
     labels: z.array(z.string()).default([]),
   }),
   handler: async (input, ctx) => {
+    // The gate lives in the tool layer, not in the prompt (lesson 54). It says exactly what is missing.
+    const missing: string[] = [];
+    if (!ctx.calls?.has(`get_test_history:${input.testId}`)) missing.push("check the test history first (get_test_history)");
+    if (!ctx.calls?.has(`search_issues:${input.testId}`)) missing.push(`search for an existing ticket first (search_issues with testId ${input.testId})`);
+    if (ctx.findings?.get(input.testId) !== "product_bug") missing.push("a validated product_bug finding is required");
+    if (missing.length) {
+      throw new ToolError("precondition_failed", `Cannot propose a bug yet: ${missing.join("; ")}.`, "Do the missing steps, then call create_issue again.");
+    }
     // Idempotency: the same test and error never lead to two proposals or a duplicate ticket.
     const key = `${input.testId}:${input.errorSignature}`;
     const existing = (await withRetries(ctx, () => ctx.store.listIssues())).find((i) => i.key === key);
@@ -238,7 +270,10 @@ export async function runTool(tools: ToolDefinition[], name: string, rawInput: u
       const problems = parsed.error.issues.map((i) => `${i.path.join(".") || "input"}: ${i.message}`).join("; ");
       throw new ToolError("validation", `Invalid input for ${name}: ${problems}`, "Fix the input and call the tool once more.");
     }
-    return { isError: false, text: JSON.stringify(await def.handler(parsed.data, ctx)) };
+    const result = await def.handler(parsed.data, ctx);
+    const testId = (parsed.data as { testId?: string }).testId;
+    ctx.calls?.add(`${name}:${testId ?? ""}`);
+    return { isError: false, text: JSON.stringify(result) };
   } catch (error) {
     const toolError =
       error instanceof ToolError
