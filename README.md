@@ -51,6 +51,7 @@ checkout › applies a 10% discount code
 | `npm run check` | Typecheck and tests; also runs in CI |
 | `npm test` | Tests only (Vitest) |
 | `npm run triage -- <run.json>` | Triage a run with Claude (default: `fixtures/runs/run-1042.json`) |
+| `npm run ask -- <run.json> <testId>` | Triage one failure, then ask follow-up questions (default: `t-004`) |
 
 Set `TESTPILOT_MODEL` in `.env` to try another model.
 

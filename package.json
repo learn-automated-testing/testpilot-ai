@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "triage": "tsx --env-file-if-exists=.env src/cli.ts",
+    "ask": "tsx --env-file-if-exists=.env src/ask.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
