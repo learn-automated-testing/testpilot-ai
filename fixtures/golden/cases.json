@@ -1,0 +1,151 @@
+{
+  "description": "TestPilot golden set: failures with the agreed verdict. Change a label only with a reason in 'why', reviewed like a change to a test expectation.",
+  "cases": [
+    {
+      "id": "golden-001",
+      "source": "run-1042/t-002",
+      "expected": "product_bug",
+      "acceptable": [],
+      "why": "Discount accepted by the API but not applied to the total, right after a pricing refactor; history all green."
+    },
+    {
+      "id": "golden-002",
+      "source": "run-1042/t-003",
+      "expected": "test_bug",
+      "acceptable": [],
+      "why": "The button label was changed on purpose in en.json; the test still looks for the old label."
+    },
+    {
+      "id": "golden-003",
+      "source": "run-1042/t-004",
+      "expected": "flaky",
+      "acceptable": [
+        "test_bug"
+      ],
+      "why": "Fails 3 of 8 runs; the suggestions arrive after the assertion. test_bug is acceptable: the fix is in the test's waiting."
+    },
+    {
+      "id": "golden-004",
+      "source": "run-1042/t-005",
+      "expected": "environment",
+      "acceptable": [],
+      "why": "Connection refused, sandbox health check 503, pod OOMKilled."
+    },
+    {
+      "id": "golden-005",
+      "source": "run-1042/t-006",
+      "expected": "unknown",
+      "acceptable": [],
+      "why": "No log, no history, a generic assertion: there is nothing to base a category on."
+    },
+    {
+      "id": "golden-006",
+      "source": "run-1077/g-001",
+      "expected": "product_bug",
+      "acceptable": [],
+      "why": "Payment succeeded but the order stays PENDING; the order state machine changed in this commit and the test was stable."
+    },
+    {
+      "id": "golden-007",
+      "source": "run-1077/g-002",
+      "expected": "product_bug",
+      "acceptable": [],
+      "why": "A viewer can see the delete button; the role check changed in this commit. Security-relevant, the test is right."
+    },
+    {
+      "id": "golden-008",
+      "source": "run-1077/g-003",
+      "expected": "product_bug",
+      "acceptable": [],
+      "why": "Invoice total is off by one cent after a rounding change; the API returns the wrong value and the test was stable."
+    },
+    {
+      "id": "golden-009",
+      "source": "run-1077/g-004",
+      "expected": "test_bug",
+      "acceptable": [],
+      "why": "The test hard-codes a date; the app is right that the order is from yesterday."
+    },
+    {
+      "id": "golden-010",
+      "source": "run-1077/g-005",
+      "expected": "test_bug",
+      "acceptable": [],
+      "why": "The seed data gained a fourth product in a test-data commit; the expectation was not updated."
+    },
+    {
+      "id": "golden-011",
+      "source": "run-1077/g-006",
+      "expected": "test_bug",
+      "acceptable": [],
+      "why": "The locator is ambiguous after a second 'Sign in' link was added to the header; the page is fine."
+    },
+    {
+      "id": "golden-012",
+      "source": "run-1077/g-007",
+      "expected": "flaky",
+      "acceptable": [],
+      "why": "Intermittent history and the error is about an animation; it fails and passes without code changes."
+    },
+    {
+      "id": "golden-013",
+      "source": "run-1077/g-008",
+      "expected": "flaky",
+      "acceptable": [
+        "test_bug"
+      ],
+      "why": "Order-dependent: a cart item left behind by another test in the same worker; intermittent history."
+    },
+    {
+      "id": "golden-014",
+      "source": "run-1077/g-009",
+      "expected": "flaky",
+      "acceptable": [
+        "test_bug"
+      ],
+      "why": "The toast disappears before the assertion on slow runs; 2 of 10 runs failed with the same code."
+    },
+    {
+      "id": "golden-015",
+      "source": "run-1077/g-010",
+      "expected": "environment",
+      "acceptable": [],
+      "why": "The auth host cannot be resolved; DNS in the staging network, not the app or the test."
+    },
+    {
+      "id": "golden-016",
+      "source": "run-1077/g-011",
+      "expected": "environment",
+      "acceptable": [],
+      "why": "The CI runner ran out of disk space while saving the trace."
+    },
+    {
+      "id": "golden-017",
+      "source": "run-1077/g-012",
+      "expected": "environment",
+      "acceptable": [],
+      "why": "A secret is missing in this pipeline; every Stripe call returns 401 and the test passed before."
+    },
+    {
+      "id": "golden-018",
+      "source": "run-1077/g-013",
+      "expected": "unknown",
+      "acceptable": [],
+      "why": "A new test that timed out with no log, no history and no snapshot; nothing points to a cause."
+    },
+    {
+      "id": "golden-019",
+      "source": "run-1077/g-014",
+      "expected": "unknown",
+      "acceptable": [],
+      "why": "A 500 from an export endpoint without any server log; could be product, data or environment."
+    },
+    {
+      "id": "golden-020",
+      "source": "run-1077/g-015",
+      "expected": "unknown",
+      "acceptable": [],
+      "why": "A navigation aborted with nothing else to go on; several causes fit equally well."
+    }
+  ]
+}
