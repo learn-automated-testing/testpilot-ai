@@ -34,15 +34,15 @@ checkout › applies a 10% discount code
 
 | File | What it does | Module |
 |---|---|---|
-| `src/types.ts` | The test run export format | 1 |
-| `src/runs.ts` | Load runs, select failures, failure rate | 1 |
-| `src/prompt.ts` | System prompt and XML-structured message | 1, 2 |
-| `src/schema.ts` | Triage output schema: output format and validator in one | 1, 6 |
-| `src/triage.ts` | The one call to Claude, with validation | 1 |
-| `fixtures/runs/` | Example runs, one failure per category | 1, 2 |
+| `src/types.ts` | The test run export format | 2 |
+| `src/runs.ts` | Load runs, select failures, failure rate | 2 |
+| `src/prompt.ts` | System prompt and XML-structured message | 2, 3 |
+| `src/schema.ts` | Triage output schema: output format and validator in one | 2, 7 |
+| `src/triage.ts` | The one call to Claude, with validation | 2 |
+| `fixtures/runs/` | Example runs, one failure per category | 2, 3 |
 | `tests/` | Vitest tests with a fake client (no API calls) | all |
-| `AGENTS.md`, `CLAUDE.md` | Context for coding agents | 5 |
-| `.github/workflows/checks.yml` | CI gate | 5 |
+| `AGENTS.md`, `CLAUDE.md` | Context for coding agents | 6 |
+| `.github/workflows/checks.yml` | CI gate | 6 |
 
 ## Commands
 
@@ -62,4 +62,4 @@ The `main` branch is the starting point. Exercises are in [docs/exercises.md](do
 
 - Node.js 22.18 or newer (or 24.11 or newer)
 - An Anthropic API key from the Claude Console
-- Claude Code for modules 5 and 7
+- Claude Code for modules 6 and 8
