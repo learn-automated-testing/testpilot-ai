@@ -12,6 +12,7 @@ const validTriage = {
   testId: "t-002",
   category: "product_bug",
   confidence: 0.9,
+  severity: "major",
   summary: "The discount is accepted but not applied to the total.",
   evidence: ['"discount":0,"total":100.00'],
   suggestedAction: "File a bug against PricingService (commit 8f3c2a1).",
@@ -45,6 +46,17 @@ describe("triageFailure", async () => {
 
   it("rejects output that does not match the schema", async () => {
     const { client } = fakeClient({ ...validTriage, category: "cosmic_rays" });
+    await expect(triageFailure(client, run, failure)).rejects.toThrow(/did not match the schema/);
+  });
+
+  it("rejects a verdict without a severity", async () => {
+    const { severity: _omitted, ...withoutSeverity } = validTriage;
+    const { client } = fakeClient(withoutSeverity);
+    await expect(triageFailure(client, run, failure)).rejects.toThrow(/did not match the schema/);
+  });
+
+  it("rejects a severity that is not blocker, major or minor", async () => {
+    const { client } = fakeClient({ ...validTriage, severity: "critical" });
     await expect(triageFailure(client, run, failure)).rejects.toThrow(/did not match the schema/);
   });
 

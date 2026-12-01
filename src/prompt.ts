@@ -11,6 +11,11 @@ Decide the most likely cause:
 - environment: infrastructure is the cause (network, service down, out of memory, missing secret).
 - unknown: the evidence does not support any category well.
 
+Rate the severity, assuming the failure is real:
+- blocker: the release cannot ship (checkout, payment, login, data loss).
+- major: an important feature is broken, but there is a workaround.
+- minor: cosmetic or rarely used.
+
 Rules:
 - Base every conclusion on the evidence you were given. Quote it exactly in "evidence".
 - Prefer "unknown" with low confidence over a confident guess.

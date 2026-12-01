@@ -18,7 +18,7 @@ console.log(`Run ${run.id} on ${run.branch}: ${failures.length} failed of ${run.
 for (const failure of failures) {
   const triage = await triageFailure(client, run, failure, { model: process.env.TESTPILOT_MODEL || undefined });
   console.log(`${failure.name}`);
-  console.log(`  ${triage.category} (confidence ${triage.confidence.toFixed(2)})`);
+  console.log(`  ${triage.category} (confidence ${triage.confidence.toFixed(2)}, severity ${triage.severity})`);
   console.log(`  ${triage.summary}`);
   console.log(`  next: ${triage.suggestedAction}\n`);
 }

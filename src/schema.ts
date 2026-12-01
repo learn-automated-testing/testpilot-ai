@@ -11,6 +11,7 @@ export const triageResultSchema = z.object({
   testId: z.string().describe("The id of the failed test, copied from the input"),
   category: z.enum(failureCategories).describe("Most likely cause of the failure"),
   confidence: z.number().min(0).max(1).describe("How sure you are, from 0 to 1"),
+  severity: z.enum(["blocker", "major", "minor"]).describe("Impact on the release if this failure is real"),
   summary: z.string().describe("One or two sentences a tester can read in five seconds"),
   evidence: z
     .array(z.string())
