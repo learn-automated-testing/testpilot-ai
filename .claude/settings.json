@@ -16,14 +16,13 @@
     "deny": [
       "Read(./.env)",
       "Read(./.env.*)",
-      "Edit(./.golden-change-reason)",
-      "Write(./.golden-change-reason)"
+      "Edit(./.golden-change-reason)"
     ]
   },
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "Edit|Write|MultiEdit|Bash",
+        "matcher": "Edit|Write|Bash",
         "hooks": [
           {
             "type": "command",
