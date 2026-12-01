@@ -1,0 +1,790 @@
+{
+  "id": "run-1099",
+  "pipeline": "checkout-e2e",
+  "branch": "main",
+  "commit": "8f3c2a1",
+  "startedAt": "2026-11-30T14:00:07Z",
+  "environment": "staging",
+  "results": [
+    {
+      "id": "t-001",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › pays with a test card",
+      "status": "failed",
+      "durationMs": 61007,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "POST /api/payments/card started at 14:03:09",
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-002",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › pays with iDEAL",
+      "status": "failed",
+      "durationMs": 61014,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "POST /api/payments/ideal started at 14:03:18",
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-003",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › pays with PayPal",
+      "status": "failed",
+      "durationMs": 61021,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "POST /api/payments/paypal started at 14:03:27",
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-004",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › refunds a full order",
+      "status": "failed",
+      "durationMs": 61028,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "POST /api/payments/refund started at 14:03:36",
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-005",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › refunds a partial order",
+      "status": "failed",
+      "durationMs": 61035,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "POST /api/payments/refund-partial started at 14:03:45",
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-006",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › saves a card for later",
+      "status": "failed",
+      "durationMs": 61042,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "POST /api/payments/saved-card started at 14:03:54",
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-007",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › pays with a saved card",
+      "status": "failed",
+      "durationMs": 61049,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "POST /api/payments/saved-card-pay started at 14:04:03",
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-008",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › shows 3-D Secure challenge",
+      "status": "failed",
+      "durationMs": 61056,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "POST /api/payments/3ds started at 14:04:12",
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-009",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › handles a declined card",
+      "status": "failed",
+      "durationMs": 61063,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "POST /api/payments/declined started at 14:04:21",
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-010",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › pays a mixed gift-card order",
+      "status": "failed",
+      "durationMs": 61070,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "POST /api/payments/giftcard started at 14:04:30",
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-011",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › retries a failed payment",
+      "status": "failed",
+      "durationMs": 61077,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "POST /api/payments/retry started at 14:04:39",
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-012",
+      "file": "tests/payment.spec.ts",
+      "name": "payment › shows the payment receipt",
+      "status": "failed",
+      "durationMs": 61084,
+      "retries": 1,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "Error: connect ECONNREFUSED 10.0.4.17:8443",
+        "stack": "at PaymentGatewayClient.charge (src/payments/client.ts:88:11)"
+      },
+      "log": [
+        "POST /api/payments/receipt started at 14:04:48",
+        "payment-sandbox health check: 503 Service Unavailable",
+        "k8s event: pod payment-sandbox-7d9f OOMKilled 14:03:55"
+      ]
+    },
+    {
+      "id": "t-013",
+      "file": "tests/search.spec.ts",
+      "name": "search › shows results for a product name",
+      "status": "failed",
+      "durationMs": 30000,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:20:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:05:00)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-014",
+      "file": "tests/search.spec.ts",
+      "name": "search › filters results by brand",
+      "status": "failed",
+      "durationMs": 30013,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:26:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:05:11)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-015",
+      "file": "tests/search.spec.ts",
+      "name": "search › filters results by price",
+      "status": "failed",
+      "durationMs": 30026,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:32:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:05:22)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-016",
+      "file": "tests/search.spec.ts",
+      "name": "search › sorts by price ascending",
+      "status": "failed",
+      "durationMs": 30039,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:38:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:05:33)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-017",
+      "file": "tests/search.spec.ts",
+      "name": "search › sorts by newest",
+      "status": "failed",
+      "durationMs": 30052,
+      "retries": 0,
+      "history": ["passed", "failed", "passed", "passed", "passed", "passed", "failed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:44:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:06:44)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-018",
+      "file": "tests/search.spec.ts",
+      "name": "search › paginates to page 2",
+      "status": "failed",
+      "durationMs": 30065,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:50:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:06:55)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-019",
+      "file": "tests/search.spec.ts",
+      "name": "search › shows 'no results' for nonsense",
+      "status": "failed",
+      "durationMs": 30078,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:56:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:06:06)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-020",
+      "file": "tests/search.spec.ts",
+      "name": "search › highlights the search term",
+      "status": "failed",
+      "durationMs": 30091,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:62:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:06:17)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-021",
+      "file": "tests/search.spec.ts",
+      "name": "search › keeps the query after reload",
+      "status": "failed",
+      "durationMs": 30104,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:68:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:07:28)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-022",
+      "file": "tests/search.spec.ts",
+      "name": "search › searches by SKU",
+      "status": "failed",
+      "durationMs": 30117,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:74:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:07:39)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-023",
+      "file": "tests/search.spec.ts",
+      "name": "search › shows suggestions while typing",
+      "status": "failed",
+      "durationMs": 30130,
+      "retries": 0,
+      "history": ["passed", "failed", "passed", "passed", "passed", "passed", "failed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:80:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:07:50)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-024",
+      "file": "tests/search.spec.ts",
+      "name": "search › searches within a category",
+      "status": "failed",
+      "durationMs": 30143,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:86:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:07:01)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-025",
+      "file": "tests/search.spec.ts",
+      "name": "search › shows recently viewed",
+      "status": "failed",
+      "durationMs": 30156,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:92:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:08:12)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-026",
+      "file": "tests/search.spec.ts",
+      "name": "search › clears the search box",
+      "status": "failed",
+      "durationMs": 30169,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:98:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:08:23)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-027",
+      "file": "tests/search.spec.ts",
+      "name": "search › opens a result in a new tab",
+      "status": "failed",
+      "durationMs": 30182,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "page.waitForResponse: Timeout 30000ms exceeded while waiting for event \"response\"\nwaiting for response /api/search",
+        "stack": "at tests/search.spec.ts:104:18"
+      },
+      "log": [
+        "GET /api/search?q=... 504 Gateway Timeout after 30001ms (14:08:34)",
+        "search-service p99 latency 31.2s between 14:04 and 14:09 (normally 180ms)"
+      ]
+    },
+    {
+      "id": "t-028",
+      "file": "tests/cart.spec.ts",
+      "name": "cart › shows the discount badge",
+      "status": "failed",
+      "durationMs": 2800,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(locator).toBeVisible()\nlocator: getByTestId('discount-badge')",
+        "stack": "at tests/cart.spec.ts:30:22"
+      },
+      "log": [
+        "payment-sandbox health check: 200 OK (14:10:02)",
+        "GET /api/cart 200 {\"discount\":0}",
+        "previous run on commit 7d1e: passed",
+        "commit 8f3c2a1: refactor(pricing): move discount calculation to PricingService"
+      ]
+    },
+    {
+      "id": "t-029",
+      "file": "tests/cart.spec.ts",
+      "name": "cart › applies a 10% discount code",
+      "status": "failed",
+      "durationMs": 2891,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(received).toBe(expected)\n\nExpected: \"€90.00\"\nReceived: \"€100.00\"",
+        "stack": "at tests/cart.spec.ts:34:22"
+      },
+      "log": [
+        "payment-sandbox health check: 200 OK (14:10:02)",
+        "GET /api/cart 200 {\"subtotal\":100.00,\"discount\":0,\"total\":100.00}",
+        "previous run on commit 7d1e: passed",
+        "commit 8f3c2a1: refactor(pricing): move discount calculation to PricingService"
+      ]
+    },
+    {
+      "id": "t-030",
+      "file": "tests/cart.spec.ts",
+      "name": "cart › applies a fixed €5 voucher",
+      "status": "failed",
+      "durationMs": 2982,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(received).toBe(expected)\n\nExpected: \"€45.00\"\nReceived: \"€50.00\"",
+        "stack": "at tests/cart.spec.ts:38:22"
+      },
+      "log": [
+        "payment-sandbox health check: 200 OK (14:10:02)",
+        "GET /api/cart 200 {\"subtotal\":50.00,\"discount\":0,\"total\":50.00}",
+        "previous run on commit 7d1e: passed",
+        "commit 8f3c2a1: refactor(pricing): move discount calculation to PricingService"
+      ]
+    },
+    {
+      "id": "t-031",
+      "file": "tests/checkout.spec.ts",
+      "name": "checkout › shows the total with discount",
+      "status": "failed",
+      "durationMs": 3073,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(received).toBe(expected)\n\nExpected: \"€107.69\"\nReceived: \"€118.80\"",
+        "stack": "at tests/checkout.spec.ts:42:22"
+      },
+      "log": [
+        "payment-sandbox health check: 200 OK (14:10:02)",
+        "GET /api/checkout/summary 200 {\"subtotal\":99.00,\"discount\":0,\"vat\":19.80,\"total\":118.80}",
+        "previous run on commit 7d1e: passed",
+        "commit 8f3c2a1: refactor(pricing): move discount calculation to PricingService"
+      ]
+    },
+    {
+      "id": "t-032",
+      "file": "tests/checkout.spec.ts",
+      "name": "checkout › applies discount before VAT",
+      "status": "failed",
+      "durationMs": 3164,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(received).toBe(expected)\n\nExpected: \"€21.78\"\nReceived: \"€24.20\"",
+        "stack": "at tests/checkout.spec.ts:46:22"
+      },
+      "log": [
+        "payment-sandbox health check: 200 OK (14:10:02)",
+        "GET /api/checkout/summary 200 {\"subtotal\":121.00,\"discount\":0,\"vat\":24.20}",
+        "previous run on commit 7d1e: passed",
+        "commit 8f3c2a1: refactor(pricing): move discount calculation to PricingService"
+      ]
+    },
+    {
+      "id": "t-033",
+      "file": "tests/checkout.spec.ts",
+      "name": "checkout › combines discount and free shipping",
+      "status": "failed",
+      "durationMs": 3255,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(received).toBe(expected)\n\nExpected: \"€85.50\"\nReceived: \"€95.00\"",
+        "stack": "at tests/checkout.spec.ts:50:22"
+      },
+      "log": [
+        "payment-sandbox health check: 200 OK (14:10:02)",
+        "GET /api/checkout/summary 200 {\"subtotal\":95.00,\"discount\":0,\"shipping\":0,\"total\":95.00}",
+        "previous run on commit 7d1e: passed",
+        "commit 8f3c2a1: refactor(pricing): move discount calculation to PricingService"
+      ]
+    },
+    {
+      "id": "t-034",
+      "file": "tests/invoice.spec.ts",
+      "name": "invoice › lists the discount line",
+      "status": "failed",
+      "durationMs": 3346,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(locator).toBeVisible()\nlocator: getByText('Discount WELCOME10')",
+        "stack": "at tests/invoice.spec.ts:54:22"
+      },
+      "log": [
+        "payment-sandbox health check: 200 OK (14:10:02)",
+        "invoice lines: [\"Product\", \"VAT\", \"Total\"]",
+        "previous run on commit 7d1e: passed",
+        "commit 8f3c2a1: refactor(pricing): move discount calculation to PricingService"
+      ]
+    },
+    {
+      "id": "t-035",
+      "file": "tests/invoice.spec.ts",
+      "name": "invoice › total matches checkout",
+      "status": "failed",
+      "durationMs": 3437,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(received).toBe(expected)\n\nExpected: \"€90.00\"\nReceived: \"€100.00\"",
+        "stack": "at tests/invoice.spec.ts:58:22"
+      },
+      "log": [
+        "payment-sandbox health check: 200 OK (14:10:02)",
+        "GET /api/invoices/8812 200 {\"total\":100.00}",
+        "previous run on commit 7d1e: passed",
+        "commit 8f3c2a1: refactor(pricing): move discount calculation to PricingService"
+      ]
+    },
+    {
+      "id": "t-036",
+      "file": "tests/orders.spec.ts",
+      "name": "orders › shows the discounted order total",
+      "status": "failed",
+      "durationMs": 3528,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(received).toBe(expected)\n\nExpected: \"€90.00\"\nReceived: \"€100.00\"",
+        "stack": "at tests/orders.spec.ts:62:22"
+      },
+      "log": [
+        "payment-sandbox health check: 200 OK (14:10:02)",
+        "GET /api/orders/551 200 {\"total\":100.00,\"discount\":0}",
+        "previous run on commit 7d1e: passed",
+        "commit 8f3c2a1: refactor(pricing): move discount calculation to PricingService"
+      ]
+    },
+    {
+      "id": "t-037",
+      "file": "tests/account.spec.ts",
+      "name": "account › shows lifetime savings",
+      "status": "failed",
+      "durationMs": 3619,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "expect(received).toBe(expected)\n\nExpected: \"€10.00\"\nReceived: \"€0.00\"",
+        "stack": "at tests/account.spec.ts:66:22"
+      },
+      "log": [
+        "payment-sandbox health check: 200 OK (14:10:02)",
+        "GET /api/account/savings 200 {\"lifetimeSavings\":0}",
+        "previous run on commit 7d1e: passed",
+        "commit 8f3c2a1: refactor(pricing): move discount calculation to PricingService"
+      ]
+    },
+    {
+      "id": "t-038",
+      "file": "tests/profile.spec.ts",
+      "name": "profile › edits the display name",
+      "status": "failed",
+      "durationMs": 30050,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"],
+      "error": {
+        "message": "locator.fill: Timeout 30000ms exceeded.\nwaiting for getByTestId('display-name-input')",
+        "stack": "at tests/profile.spec.ts:19:44"
+      },
+      "log": [
+        "page snapshot: textbox \"Display name\" [data-testid=\"profile-name\"]",
+        "commit 8f3c2a1 also changed src/profile/Form.tsx: data-testid display-name-input -> profile-name"
+      ]
+    },
+    {
+      "id": "t-039",
+      "file": "tests/wishlist.spec.ts",
+      "name": "wishlist › removes an item",
+      "status": "failed",
+      "durationMs": 6120,
+      "retries": 2,
+      "history": ["passed", "failed", "passed", "passed", "passed", "failed", "passed", "passed", "failed", "passed"],
+      "error": {
+        "message": "locator.click: Element is not stable - waiting for element to stop animating",
+        "stack": "at tests/wishlist.spec.ts:33:30"
+      },
+      "log": [
+        "retry 1: same error",
+        "retry 2: same error",
+        "wishlist drawer uses a 300ms slide-in animation"
+      ]
+    },
+    {
+      "id": "t-040",
+      "file": "tests/reports.spec.ts",
+      "name": "reports › exports the monthly CSV",
+      "status": "failed",
+      "durationMs": 12004,
+      "retries": 0,
+      "history": [],
+      "error": {
+        "message": "Error: expect(received).toBe(expected)\n\nExpected: 200\nReceived: 500"
+      }
+    },
+    {
+      "id": "t-041",
+      "file": "tests/home.spec.ts",
+      "name": "home › shows the hero banner",
+      "status": "passed",
+      "durationMs": 1500,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"]
+    },
+    {
+      "id": "t-042",
+      "file": "tests/home.spec.ts",
+      "name": "home › shows featured products",
+      "status": "passed",
+      "durationMs": 1620,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"]
+    },
+    {
+      "id": "t-043",
+      "file": "tests/nav.spec.ts",
+      "name": "nav › opens the menu",
+      "status": "passed",
+      "durationMs": 1740,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"]
+    },
+    {
+      "id": "t-044",
+      "file": "tests/footer.spec.ts",
+      "name": "footer › links to privacy",
+      "status": "passed",
+      "durationMs": 1860,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"]
+    },
+    {
+      "id": "t-045",
+      "file": "tests/login.spec.ts",
+      "name": "login › rejects a wrong password",
+      "status": "passed",
+      "durationMs": 1980,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"]
+    },
+    {
+      "id": "t-046",
+      "file": "tests/signup.spec.ts",
+      "name": "signup › validates the email",
+      "status": "passed",
+      "durationMs": 2100,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"]
+    },
+    {
+      "id": "t-047",
+      "file": "tests/cart.spec.ts",
+      "name": "cart › removes an item",
+      "status": "passed",
+      "durationMs": 2220,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"]
+    },
+    {
+      "id": "t-048",
+      "file": "tests/cart.spec.ts",
+      "name": "cart › updates quantity",
+      "status": "passed",
+      "durationMs": 2340,
+      "retries": 0,
+      "history": ["passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed", "passed"]
+    }
+  ]
+}

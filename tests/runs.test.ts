@@ -40,3 +40,11 @@ describe("failureRate", () => {
     expect(failureRate(result(["skipped", "skipped"]))).toBe(0);
   });
 });
+
+describe("run-1099", () => {
+  it("has 40 failures out of 48 tests, for the team modules", async () => {
+    const run = await loadRun("fixtures/runs/run-1099.json");
+    expect(run.results).toHaveLength(48);
+    expect(failedTests(run)).toHaveLength(40);
+  });
+});
