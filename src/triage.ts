@@ -55,7 +55,8 @@ export async function triageFailure(
   const message = await client.messages.parse({
     // `||` and not `??`: an empty TESTPILOT_MODEL= in .env must also fall back to the default.
     model: options.model || DEFAULT_MODEL,
-    max_tokens: options.maxTokens ?? 1024,
+    // Room for thinking plus the JSON. Too low and the JSON is cut off mid-string: the parse fails.
+    max_tokens: options.maxTokens ?? 4096,
     system: SYSTEM_PROMPT,
     messages,
     output_config: { format: zodOutputFormat(triageResultSchema) },
