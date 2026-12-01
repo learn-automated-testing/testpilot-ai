@@ -37,6 +37,12 @@ describe("triageFailure", async () => {
     expect(request.output_config.format).toBeDefined();
   });
 
+  it("falls back to the default model when the model option is an empty string", async () => {
+    const { client, parse } = fakeClient(validTriage);
+    await triageFailure(client, run, failure, { model: "" });
+    expect(parse.mock.calls[0]![0].model).toBe(DEFAULT_MODEL);
+  });
+
   it("rejects output that does not match the schema", async () => {
     const { client } = fakeClient({ ...validTriage, category: "cosmic_rays" });
     await expect(triageFailure(client, run, failure)).rejects.toThrow(/did not match the schema/);

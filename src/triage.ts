@@ -22,7 +22,8 @@ export async function triageFailure(
   options: TriageOptions = {},
 ): Promise<TriageResult> {
   const message = await client.messages.parse({
-    model: options.model ?? DEFAULT_MODEL,
+    // `||` and not `??`: an empty TESTPILOT_MODEL= in .env must also fall back to the default.
+    model: options.model || DEFAULT_MODEL,
     max_tokens: options.maxTokens ?? 1024,
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: buildTriageMessage(run, result) }],
