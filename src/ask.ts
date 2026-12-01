@@ -23,7 +23,8 @@ if (!failure) {
 
 const conversation = new TriageConversation(new Anthropic(), run, failure, {
   model: process.env.TESTPILOT_MODEL || undefined,
-  maxTokens: Number(process.env.TESTPILOT_MAX_TOKENS) || undefined,
+  // A free-text answer, plus any thinking, needs more room than a JSON verdict.
+  maxTokens: Number(process.env.TESTPILOT_MAX_TOKENS) || 4096,
 });
 const rl = createInterface({ input, output });
 
