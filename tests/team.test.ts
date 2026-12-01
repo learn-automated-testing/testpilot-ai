@@ -157,3 +157,44 @@ describe("apiSpecialistRunner", () => {
     expect(create.mock.calls[0]![0].system).toContain("flaky analyst");
   });
 });
+
+describe("lessons from the first real run", () => {
+  it("does not wake a human when flaky and test_bug lead to the same action", async () => {
+    const report = await runTeam(
+      run,
+      scripted((name, id) =>
+        id === "t-039" && name === "flaky-analyst" ? flaky(id, "flaky") : id === "t-039" && name === "root-cause-investigator" ? rootCause(id, "test_bug", 0.55) : happy(name, id),
+      ),
+    );
+    const group = report.groups.find((g) => g.group.failureIds.includes("t-039"))!;
+    expect(group.outcome).toMatchObject({ status: "triaged", category: "flaky" });
+    expect((group.outcome as { summary: string }).summary).toContain("both mean: fix the test");
+  });
+
+  it("turns two groups with one root cause into one bug proposal", async () => {
+    const badge = rep("t-028");
+    const runner = scripted((name, id) => {
+      if (name === "root-cause-investigator" && (id === PRICING || id === badge)) return rootCause(id, "product_bug", 0.9);
+      if (name === "bug-writer") return draft(id);
+      return happy(name, id);
+    });
+    // The second bug-writer call recognises the first proposal from its brief.
+    const realRun = runner.run.bind(runner);
+    runner.run = async (specialist, brief) => {
+      const result = await realRun(specialist, brief);
+      const earlier = /- (proposal-t-\d+):/.exec(brief);
+      if (specialist.name === "bug-writer" && earlier && result.status === "done") {
+        return { status: "done", output: { ...(result.output as object), duplicateOf: earlier[1] } };
+      }
+      return result;
+    };
+    const report = await runTeam(run, runner);
+    const briefs = runner.calls.filter((c) => c.name === "bug-writer").map((c) => c.brief);
+    expect(briefs).toHaveLength(2);
+    expect(briefs[1]).toContain("Proposals already drafted in this run");
+    expect(report.proposals).toHaveLength(1);
+    expect(report.proposals[0]!.body).toContain("Also affects");
+    expect(formatReport(report)).toContain("same root cause as proposal-");
+  });
+});
+

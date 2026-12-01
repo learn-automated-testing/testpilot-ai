@@ -1,4 +1,5 @@
 import type * as z from "zod/v4";
+import type { IssueProposal } from "../tools/toolbox.js";
 import type { TestResult, TestRun } from "../types.js";
 import { bugDraftSchema, flakyFindingSchema, rootCauseFindingSchema, type RootCauseFinding } from "./schemas.js";
 
@@ -53,7 +54,7 @@ export const SPECIALISTS: Record<SpecialistName, Specialist> = {
     prompt: [
       "You are the bug writer in TestPilot's triage team.",
       "You get a validated finding, never raw logs. Draft a bug report a developer can act on: what is wrong, expected vs actual, evidence.",
-      "First search for an existing ticket. If an open one covers the same problem, set duplicateOf to its id.",
+      "First search for an existing ticket. If an open one covers the same problem, set duplicateOf to its id. If a proposal from this run has the same root cause, set duplicateOf to its key.",
       "Do not add claims that are not in the finding's evidence. You do not file anything: a human reviews your draft.",
     ].join("\n"),
     tools: ["search_issues"],
@@ -86,13 +87,16 @@ export function investigationBrief(specialist: Specialist, run: TestRun, failure
     .join("\n");
 }
 
-/** The bug writer only ever sees a validated finding (lesson 38). */
-export function bugBrief(finding: RootCauseFinding, failure: TestResult, groupSize: number): string {
+/** The bug writer only ever sees a validated finding (lesson 38), plus the proposals already drafted in this run. */
+export function bugBrief(finding: RootCauseFinding, failure: TestResult, groupSize: number, earlier: IssueProposal[] = []): string {
   return [
     `Task: draft a bug report for test ${failure.id} (${failure.name}).`,
     groupSize > 1 ? `The same error caused ${groupSize} failures in this run.` : "",
     "Confirmed finding (from root-cause investigator):",
     JSON.stringify(finding, null, 2),
+    earlier.length
+      ? `Proposals already drafted in this run. If one has the same root cause, set duplicateOf to its key instead of drafting a second ticket:\n${earlier.map((p) => `- ${p.key}: ${p.title}`).join("\n")}`
+      : "",
     "You may use: search_issues, to check for an existing ticket first.",
     "Return: call submit_finding with the bug draft. Do not add claims that are not in the evidence.",
   ]

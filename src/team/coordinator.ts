@@ -90,15 +90,34 @@ async function runValidated<T>(runner: SpecialistRunner, specialist: Specialist,
   return { ok: false, reason: `${specialist.name}: ${lastReason}, twice` };
 }
 
+/** What the team would do about each category. Disagreement only matters when the actions differ (lesson 39). */
+export const ACTION: Record<Category, string> = {
+  product_bug: "file a bug",
+  test_bug: "fix the test",
+  flaky: "fix the test",
+  environment: "fix the environment",
+  unknown: "investigate further",
+};
+
 /** Decides a group's outcome from validated findings. Conflicts are detected in code, never averaged away (lesson 39). */
 export function decide(flaky: FlakyFinding | undefined, rootCause: RootCauseFinding): GroupOutcome {
   if (flaky?.verdict === "flaky" && rootCause.verdict !== "unknown") {
+    if (ACTION[rootCause.verdict] !== ACTION.flaky) {
+      return {
+        status: "disputed",
+        flaky,
+        rootCause,
+        needsHuman: true,
+        why: `flaky analyst says intermittent (${ACTION.flaky}); root-cause investigator says ${rootCause.verdict} (${ACTION[rootCause.verdict]}).`,
+      };
+    }
+    // Different labels, same action: no need to wake a human. Keep the better-supported label and record the other.
+    const top = flaky.confidence >= rootCause.confidence ? "flaky" : rootCause.verdict;
     return {
-      status: "disputed",
-      flaky,
-      rootCause,
-      needsHuman: true,
-      why: `flaky analyst says intermittent; root-cause investigator says ${rootCause.verdict}. They lead to different actions (rerun vs fix).`,
+      status: "triaged",
+      category: top,
+      confidence: Math.max(flaky.confidence, rootCause.confidence),
+      summary: `${rootCause.summary} (flaky analyst: flaky ${flaky.confidence.toFixed(2)}; root-cause investigator: ${rootCause.verdict} ${rootCause.confidence.toFixed(2)}; both mean: ${ACTION.flaky})`,
     };
   }
   if (flaky?.verdict === "flaky") {
@@ -151,14 +170,20 @@ export async function runTeam(run: TestRun, runner: SpecialistRunner, options: T
     const report: GroupReport = { group, findings: f, outcome };
 
     // The gate in code (lesson 35): the bug writer only runs for a validated, undisputed product bug.
+    // It runs one group at a time and sees this run's earlier proposals: groups that code split by
+    // symptom can share one root cause, and one cause must become one proposal.
     if (outcome.status === "triaged" && outcome.category === "product_bug" && outcome.confidence >= (options.bugWriterThreshold ?? 0.6)) {
-      const draft = await runValidated<BugDraft>(runner, SPECIALISTS["bug-writer"], bugBrief(f.rootCause, group.representative, group.failureIds.length));
+      const brief = bugBrief(f.rootCause, group.representative, group.failureIds.length, proposals);
+      const draft = await runValidated<BugDraft>(runner, SPECIALISTS["bug-writer"], brief);
       if (draft.ok) {
         report.bugDraft = draft.value;
-        // The proposal is recorded by code, from a validated draft. Nothing is filed without a human.
-        if (!draft.value.duplicateOf) {
+        const sameRun = proposals.find((p) => p.key === draft.value.duplicateOf);
+        if (sameRun) {
+          sameRun.body += `\n\nAlso affects: ${group.failureIds.join(", ")} (${group.signature})`;
+        } else if (!draft.value.duplicateOf) {
+          // The proposal is recorded by code, from a validated draft. Nothing is filed without a human.
           proposals.push({
-            key: `${group.representative.id}:${group.signature}`,
+            key: `proposal-${group.representative.id}`,
             testId: group.representative.id,
             title: draft.value.title,
             body: draft.value.body,

@@ -26,7 +26,7 @@ export const rootCauseFindingSchema = z.object({
 
 export const bugDraftSchema = z.object({
   testId: z.string(),
-  duplicateOf: z.string().nullable().describe("Id of an existing open ticket for the same problem, or null"),
+  duplicateOf: z.string().nullable().describe("Id of an existing open ticket, or key of a proposal from this run, with the same root cause; otherwise null"),
   title: z.string().min(10).max(120),
   body: z.string().min(20),
   evidence: z.array(z.string()).min(1),

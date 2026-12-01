@@ -15,7 +15,10 @@ export function formatReport(report: TeamReport): string {
     const head = `${group.id}  ${ids}`;
     if (outcome.status === "triaged") {
       lines.push(`${head}`, `    ${outcome.category} (${outcome.confidence.toFixed(2)}): ${outcome.summary}`);
-      if (bugDraft) lines.push(bugDraft.duplicateOf ? `    existing ticket: ${bugDraft.duplicateOf}` : `    bug proposal: "${bugDraft.title}" (awaiting review)`);
+      if (bugDraft) {
+        const d = bugDraft.duplicateOf;
+        lines.push(!d ? `    bug proposal: "${bugDraft.title}" (awaiting review)` : d.startsWith("proposal-") ? `    same root cause as ${d}` : `    existing ticket: ${d}`);
+      }
     } else if (outcome.status === "disputed") {
       lines.push(
         `${head}  DISPUTED`,
