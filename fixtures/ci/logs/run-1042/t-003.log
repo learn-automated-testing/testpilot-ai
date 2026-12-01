@@ -1,0 +1,24 @@
+14:02:47.001 [runner] worker 2 starting tests/login.spec.ts
+14:02:47.004 [runner] browser chromium 131 launched (headless)
+14:02:47.090 [page] GET https://staging.shop.test/ 200 in 212ms
+14:02:47.311 [page] GET /static/app.js 200 in 48ms
+14:02:47.318 [page] GET /static/app.css 200 in 21ms
+14:02:47.402 [page] console.info: feature flags loaded (12)
+14:02:47.455 [api] GET /api/session 200 in 31ms
+14:02:47.470 [page] cookie banner dismissed
+14:02:47.600 [test] open /login
+14:02:47.712 [page] GET /login 200 in 88ms
+14:02:47.801 [api] GET /api/i18n/en 200 (412 keys)
+14:02:47.820 [page] snapshot: heading "Welcome back", textbox "Email", textbox "Password", button "Sign in"
+14:02:47.830 [test] fill email shopper@example.test
+14:02:47.910 [test] fill password ********
+14:02:47.990 [test] click getByRole('button', { name: 'Log in' })
+14:02:48.000 [test] waiting for getByRole('button', { name: 'Log in' })
+14:02:50.000 [test] still waiting for getByRole('button', { name: 'Log in' }) (5s)
+14:02:55.000 [test] still waiting for getByRole('button', { name: 'Log in' }) (10s)
+14:02:60.000 [test] still waiting for getByRole('button', { name: 'Log in' }) (15s)
+14:02:65.000 [test] still waiting for getByRole('button', { name: 'Log in' }) (20s)
+14:02:70.000 [test] still waiting for getByRole('button', { name: 'Log in' }) (25s)
+14:03:17.990 [test] FAILED locator.click: Timeout 30000ms exceeded.
+14:03:18.010 [runner] screenshot saved test-results/login-dashboard/failure.png
+14:03:18.020 [runner] worker 2 finished tests/login.spec.ts (1 failed)

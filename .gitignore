@@ -8,3 +8,5 @@ eval-results/
 .claude/settings.local.json
 CLAUDE.local.md
 .golden-change-reason
+# The fake CI logs are fixtures, not build logs: keep them in git
+!fixtures/ci/logs/**/*.log
