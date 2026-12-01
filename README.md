@@ -56,7 +56,7 @@ Set `TESTPILOT_MODEL` in `.env` to try another model.
 
 ## Exercises and solutions
 
-The `main` branch is the starting point. Exercises are in [docs/exercises.md](docs/exercises.md). Worked solutions are on branches; compare one with `git diff main..<branch>`:
+The `main` branch is the starting point. Exercises are in [docs/exercises.md](docs/exercises.md). Worked solutions are on branches; compare one with `git diff main...<branch>` (three dots: only the changes made on the branch):
 
 | Branch | Lesson |
 |---|---|
